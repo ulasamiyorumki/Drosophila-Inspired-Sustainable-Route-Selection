@@ -1,422 +1,418 @@
 # Drosophila-Inspired Sustainable Route Selection
 
-An interdisciplinary design project exploring how biological navigation mechanisms in *Drosophila melanogaster* (the fruit fly) can inspire computational route-selection models.
+An interdisciplinary engineering design project that aims to develop a computational route-selection model inspired by the navigation mechanisms of *Drosophila melanogaster* (fruit fly).
 
 ## 1. Project Overview
 
-Route selection is a multi-criteria decision problem. The shortest route is not necessarily the fastest, and the fastest route does not necessarily have the lowest estimated CO₂ emissions.
+Route selection is a decision-making problem that may involve several criteria. The shortest route is not always the fastest, and the fastest route may not have the lowest estimated CO₂ emissions.
 
-This project aims to develop a **Drosophila-inspired computational model** that selects among predefined alternative road routes. The model will be informed by research on fruit fly navigation and selected neural circuits involved in navigation-related processes.
+This project aims to **develop a Drosophila-inspired computational model that selects one route from a predefined set of alternative road routes**. The model will be informed by scientific research on the biological mechanisms and neural circuits involved in fruit fly navigation.
 
-Rather than simulating the entire fly brain or generating road routes from scratch, the proposed system will evaluate existing route alternatives and select one using a simplified computational model inspired by biological navigation mechanisms.
+The proposed system will not simulate the entire fruit fly brain or generate road routes from scratch. Instead, it will select among existing candidate routes using a simplified **Spiking Neural Network (SNN)** inspired by selected biological navigation mechanisms.
 
-The selected route will be compared with conventional routing baselines, particularly the shortest-path and fastest-path methods.
+The selected route will subsequently be compared with conventional route-selection methods, particularly the shortest-route and fastest-route methods.
 
-The project will evaluate route selections using three primary criteria:
+Route selections will be evaluated using three main criteria:
 
-- **Distance:** Route length in kilometres.
-- **Travel Time:** Estimated journey duration in minutes.
-- **CO₂ Emissions:** Estimated carbon dioxide emissions in kilograms.
+- **Distance:** The length of the route in kilometers.
+- **Travel Time:** The estimated journey duration.
+- **CO₂ Emissions:** The estimated carbon dioxide emissions associated with the route.
 
-The project does not assume that the biologically inspired model will necessarily produce better or more sustainable routes. Instead, it investigates the model's decision-making behaviour and evaluates the consequences of its decisions.
+The SNN will not be forced to select a route through predefined weights favoring shorter distances, shorter travel times, or lower CO₂ emissions. Instead, the model's route-selection behavior will be examined first, and its outcomes will be evaluated afterward using these metrics.
+
+The project does not assume that the biologically inspired model will necessarily select better or more sustainable routes. Its purpose is to investigate the model's decision-making behavior and evaluate the consequences of its selections.
 
 ## 2. Research Question
 
-**Can a Drosophila-inspired computational model produce route selections that differ from conventional routing methods, and how do these differences affect distance, travel time, and estimated CO₂ emissions?**
+**Can a Drosophila-inspired Spiking Neural Network make route-selection decisions that differ from conventional methods, and how do these differences affect distance, estimated travel time, and estimated CO₂ emissions?**
 
 ### Supporting Questions
 
-- Which biological mechanisms and neural circuits in Drosophila are relevant to navigation?
+- Which biological mechanisms and neural circuits are involved in Drosophila navigation?
 - How can selected neural circuit properties be represented computationally?
-- How can the proposed model be compared with shortest-path and fastest-path methods?
-- What trade-offs arise between distance, travel time, and estimated CO₂ emissions?
+- What is the minimum neural circuit required to build an initial, functional SNN prototype?
+- How can the selected neural circuit and its connections be investigated using available connectome data?
+- How can the model's route selections be compared with the shortest-route and fastest-route methods?
+- What trade-offs emerge among distance, travel time, and estimated CO₂ emissions?
 - Under which test scenarios does the model make decisions that differ from conventional methods?
 
 ## 3. Project Objectives
 
-The main objectives are to:
+The main objectives of the project are:
 
-1. Research the biological mechanisms involved in Drosophila navigation.
-2. Identify a relevant subset of navigation-related neurons and neural circuits.
-3. Investigate publicly available connectome data to understand the connections between selected neurons.
-4. Translate selected biological principles into a simplified computational representation.
-5. Prepare a standardized dataset containing alternative road routes and their attributes.
-6. Develop a Drosophila-inspired route-selection model.
-7. Implement shortest-path and fastest-path baseline methods.
-8. Evaluate the selected routes using distance, travel time, and estimated CO₂ emissions.
-9. Compare the results and document the model's assumptions, limitations, and performance.
+1. Investigate the biological mechanisms involved in Drosophila navigation.
+2. Identify navigation-related neurons and neural circuits.
+3. Determine a minimum neural circuit suitable for the initial SNN prototype.
+4. Investigate available connectome data to examine connections among selected neurons.
+5. Distinguish literature-supported biological relationships from connections verified using connectome data.
+6. Translate selected biological principles into a simplified computational model.
+7. Prepare a standardized dataset containing alternative road routes and their relevant attributes.
+8. Develop a Drosophila-inspired route-selection SNN.
+9. Implement shortest-route and fastest-route methods as comparison baselines.
+10. Evaluate route selections using distance, estimated travel time, and estimated CO₂ emissions.
+11. Compare the results and document the model's assumptions, limitations, and performance.
 
 ## 4. Biological Background
 
 Fruit flies use multiple sensory and neural mechanisms during navigation.
 
-The **Central Complex (CX)** and associated neural circuits play important roles in navigation-related computations, including heading representation and the integration of information relevant to movement and orientation.
+The **Central Complex (CX)** and its associated neural circuits play important roles in processes such as representing directional information and supporting navigation-related computations.
 
-This project will investigate relevant biological mechanisms and identify a suitable subset of neural circuits that can inform the computational model.
+This project will investigate relevant biological mechanisms to identify a manageable subset of neural circuits that can inform the computational model.
 
-The biological research will guide the modelling process. The exact neural circuits, computational representation, and decision mechanism will be determined based on scientific evidence and data availability.
+The following neuron types and circuit components are initial candidates for investigation:
 
-The project will use biological inspiration rather than attempt to reproduce the complete biological navigation system.
+- **E-PG neurons:** Associated with the representation of heading direction.
+- **P-EN neurons:** Associated with updating directional representations during angular integration.
+- **Δ7 neurons:** Investigated for their potential role in stabilizing directional representations.
+- **PFNd/PFNv neurons:** Investigated for their roles in movement-related processing and transformations between coordinate frames.
+- **hΔB neurons:** Investigated for their involvement in navigation-related processing.
+- **PFL3 neurons:** Investigated for their role in goal-directed steering.
+
+These roles must be supported by relevant scientific literature. The final circuit will not automatically include every candidate neuron type. The selection will depend on biological evidence, available connectome information, and the requirements of a functional computational model.
+
+The project will distinguish between two concepts:
+
+1. **Biological function:** What a neuron or circuit is reported to do in the fruit fly.
+2. **Computational role:** How that function is simplified and represented in the proposed SNN.
+
+For example, a biological representation of heading direction may be abstracted into a circular state representation in the computational model. Such an abstraction is an engineering modeling decision rather than a claim that the model reproduces the complete biological mechanism.
+
+The project aims to draw inspiration from biological navigation, not to reproduce the entire biological system.
 
 ## 5. Project Scope
 
-### In Scope
+### Included in Scope
 
-- Researching Drosophila navigation and relevant neural circuits.
-- Identifying a manageable subset of biological mechanisms.
-- Investigating publicly available connectome and neuron-annotation data.
-- Representing selected neural circuit information computationally.
+- Investigating Drosophila navigation and relevant neural circuits.
+- Selecting a manageable subset of biological mechanisms.
+- Identifying a minimum circuit for the initial SNN prototype.
+- Examining open-access connectome data and neuron annotations.
+- Verifying candidate neural connections where possible.
+- Separating literature-based evidence from connectome-verified evidence.
+- Representing selected neural circuits computationally.
+- Developing a simplified Spiking Neural Network.
 - Evaluating predefined alternative road routes.
-- Developing a simplified Drosophila-inspired selection mechanism.
-- Implementing shortest-path and fastest-path baselines.
-- Preparing route data and documenting data sources.
-- Evaluating distance, travel time, and estimated CO₂ emissions.
+- Developing a Drosophila-inspired route-selection mechanism.
+- Implementing shortest-route and fastest-route baselines.
+- Preparing and documenting route data.
+- Evaluating distance, estimated travel time, and estimated CO₂ emissions.
 - Testing the model under different route-selection scenarios.
-- Comparing results and discussing observed trade-offs.
+- Comparing results and investigating trade-offs.
 
-### Out of Scope
+### Excluded from Scope
 
-To maintain feasibility, the project does not aim to:
+To keep the project feasible, the following are not primary objectives:
 
-- Simulate the entire Drosophila brain or nervous system.
-- Process every neuron and connection in the complete connectome.
-- Reproduce biological navigation with complete physiological accuracy.
-- Claim that fruit flies navigate human road networks.
-- Reproduce proprietary routing algorithms such as Google Maps.
-- Guarantee that the proposed model will outperform conventional methods.
-- Guarantee that selected routes will have lower CO₂ emissions.
-- Build a fully operational real-time navigation application.
-- Require comprehensive live traffic integration.
-- Directly measure actual vehicle emissions.
+- Simulating the entire Drosophila brain or nervous system.
+- Processing every neuron and connection in the complete connectome.
+- Reproducing biological navigation with complete physiological accuracy.
+- Claiming that fruit flies navigate human road networks.
+- Reproducing proprietary route-selection algorithms used by services such as Google Maps.
+- Forcing the proposed model to outperform conventional methods.
+- Guaranteeing that the selected routes will have lower CO₂ emissions.
+- Developing a fully functional, real-time navigation application.
+- Requiring comprehensive live traffic data integration.
+- Directly measuring actual vehicle emissions.
 
 The primary objective is to develop a feasible, interpretable, and testable engineering model.
 
 ## 6. Proposed System Architecture
 
-The proposed system consists of interconnected biological research, computational modelling, route evaluation, and comparison stages.
+The system will consist of biological research, neural circuit mapping, computational modeling, route selection, and performance evaluation.
 
-```text
-       Biological Navigation Research
+        Drosophila Navigation Research
                      |
                      v
-        Relevant Neural Circuits
+          Candidate Neural Circuits
                      |
                      v
-          Neural Circuit Mapping
+       Minimum Circuit Identification
                      |
                      v
-       Simplified Computational Model
-                     |
-                     |
-                     v
-       Predefined Alternative Routes
+         Connectome Verification
                      |
                      v
-              Route Features
+      Biological-to-Computational Mapping
                      |
                      v
-       Drosophila-Inspired Selection
+       Simplified Spiking Neural Network
+                     |
+                     v
+       Predefined Alternative Road Routes
+                     |
+                     v
+              Route Selection
                      |
                      v
               Selected Route
                      |
                      v
-            Performance Evaluation
+          Performance Evaluation
                      |
                      v
-       Distance | Time | Estimated CO₂
+       Distance | Travel Time | CO₂
                      |
                      v
-          Comparison with Baselines
-```
+       Comparison with Baseline Methods
+                     |
+                     v
+             Experimental Analysis
 
-The biological research and neural circuit mapping will inform the computational model, while the route dataset will provide the alternatives evaluated by the system.
+Biological research and neural circuit mapping will inform the computational model. The route dataset will provide the alternatives evaluated by the model.
+The specific method used to connect route information to the SNN will be defined after examining the biological mechanisms and available data.
+The model's output must be translated into a route-selection decision through an explicit engineering mapping. This mapping will be documented separately from the biological evidence.
+Distance, travel time, and estimated CO₂ emissions will be used to evaluate the selected route after the decision has been made. These metrics will not be combined into a weighted objective that forces the SNN to favor a particular outcome.
 
-The exact integration of neural circuit information and route features will be finalized after the relevant biological mechanisms and available data have been investigated.
-
-## 7. Proposed Workflow
-
-### Stage 1 — Biological Research
-
-Investigate Drosophila navigation behaviour, heading representation, sensory information, path integration, and relevant neural circuits.
-
-**Expected output:** A concise biological specification identifying relevant mechanisms, neural circuits, and their proposed navigation roles.
-
-### Stage 2 — Neural Circuit Mapping
-
-Investigate connections between the selected neurons and circuits using available connectome data.
-
-Where available, examine neuron annotations, connection direction, and synapse counts or other connection measures.
-
-**Expected output:** A structured neuron-connection mapping and a proposed computational representation.
-
-### Stage 3 — Route Data Preparation
-
-Prepare a standardized dataset containing predefined alternative routes.
-
-Potential attributes include:
-
-- Starting point and destination.
+7. Proposed Workflow
+Stage 1 — Biological Research
+Drosophila navigation behavior, directional representation, sensory information, path integration, and relevant neural circuits will be investigated.
+Expected output: A concise document describing relevant biological mechanisms, candidate neural circuits, their reported functions, and supporting scientific sources.
+Stage 2 — Neural Circuit Mapping and Verification
+Connections among selected neurons and circuits will be investigated using available connectome data.
+Depending on data availability, neuron annotations, connection directions, and synapse counts will be examined.
+The initial circuit will be selected based on:
+- Relevance to the biological navigation mechanism being modeled.
+- Evidence available in scientific literature.
+- Connectivity information available in the connectome.
+- Feasibility of implementing the circuit as a simplified SNN.
+- The minimum functionality required for the prototype.
+A connection that cannot be verified in the available dataset will be marked as unverified rather than automatically classified as biologically absent.
+Synapse counts will not automatically be treated as direct measures of synaptic strength.
+Expected outputs:
+- A structured neuron and connection mapping table.
+- A connectome verification table.
+- A proposed minimum neural circuit.
+- A minimum circuit diagram.
+- A list of assumptions, uncertainties, and data limitations.
+Stage 3 — Route Data Preparation
+A standardized dataset containing predefined alternative road routes will be prepared.
+The dataset may include:
+- Origin and destination.
 - Route identifier.
-- Distance in kilometres.
+- Distance in kilometers.
 - Estimated travel time in minutes.
 - Estimated CO₂ emissions in kilograms.
-- Route source and data provenance.
+- Route data source.
+- Data collection date.
 - CO₂ estimation method and assumptions.
-
-All routing methods will use the same candidate alternatives to support a fair comparison.
-
-**Expected output:** A clean, documented route dataset.
-
-### Stage 4 — Computational Model Development
-
-Translate selected biological principles into a simplified computational model.
-
-Depending on the research findings, selected neurons or functional units may be represented as nodes, with their relationships represented as directed edges.
-
-The model will evaluate predefined route alternatives and produce a route-selection decision.
-
-**Expected output:** A working Drosophila-inspired route-selection model.
-
-### Stage 5 — Baseline Implementation
-
-Implement conventional methods for comparison:
-
-- **Shortest Path:** Selects the candidate route with the minimum distance.
-- **Fastest Path:** Selects the candidate route with the minimum estimated travel time.
-
-The minimum-CO₂ route may also be used as a reference when the available data support a meaningful comparison.
-
-### Stage 6 — Testing and Evaluation
-
-Test the proposed model under different route-selection scenarios.
-
-Compare the selected routes and evaluate their performance using the defined metrics.
-
-**Expected output:** Experimental results, baseline comparisons, and an analysis of observed trade-offs.
-
-## 8. Data Sources
-
-### 8.1. Drosophila Connectome
-
-The project may use publicly available connectome data to investigate the connectivity of relevant neural circuits.
-
-**Janelia Male CNS Connectome**
-
-- [Project Overview](https://www.janelia.org/project-team/flyem/male-cns-connectome)
-- [Data Downloads](https://janelia-flyem.github.io/male-cns/download/)
-- [NeuPrint Interface](https://neuprint.janelia.org/?dataset=male-cns%3Av1.0&qt=findneurons)
-- [3D Connectome Explorer](https://male-cns.janelia.org/explore/)
-
-The connectome will be used selectively. The project will focus on neurons and circuits relevant to navigation rather than attempting to process the entire dataset.
-
-Connection measures, including synapse counts, will be interpreted carefully. They will not automatically be treated as exact biological connection strengths.
-
-### 8.2. Biological Literature
-
-Scientific publications and neuroscience resources will be used to identify relevant navigation mechanisms and interpret neural circuit information.
-
-A relevant starting point is:
-
-- [Central Complex Connectome Research](https://pmc.ncbi.nlm.nih.gov/articles/PMC9477501/)
-
-Additional scientific sources will be documented in the biological research and neural mapping deliverables.
-
-### 8.3. Road Route Data
-
-Alternative road routes will be collected from an appropriate map or routing data source.
-
+All route-selection methods will use the same candidate routes to ensure a fair comparison.
+The dataset may contain real, API-derived, or synthetic data, but these categories must be clearly distinguished.
+Expected output: A clean, standardized, and documented route dataset.
+Stage 4 — SNN Development
+The selected biological principles will be translated into a simplified computational model.
+Depending on the circuit selected, neurons may be represented as computational units with time-dependent membrane potentials and spike generation. A Leaky Integrate-and-Fire (LIF) model may be considered for the initial implementation.
+Neurons or functional units may be represented as nodes, while their connections may be represented as directed edges.
+The implementation will distinguish between:
+- Connections supported by biological literature.
+- Connections verified using available connectome data.
+- Simplifying assumptions introduced for computational feasibility.
+The SNN will receive the information required by the chosen navigation-inspired mechanism and produce a route-selection decision among the predefined alternatives.
+The exact input representation, circuit dynamics, and mapping from neural activity to a selected route will be documented explicitly.
+The SNN will not be assigned distance, travel-time, or CO₂ weights merely to force it toward a predetermined route-selection result.
+Expected output: A working Drosophila-inspired SNN route-selection model, together with its circuit representation, parameters, and documented assumptions.
+Stage 5 — Baseline Implementation
+Two conventional methods will be implemented for comparison:
+- Shortest Route: Selects the candidate route with the lowest distance.
+- Fastest Route: Selects the candidate route with the lowest estimated travel time.
+If suitable data are available, the route with the lowest estimated CO₂ emissions may also be included as an additional reference.
+These methods will act as evaluation baselines. They will not determine the SNN's decision.
+Expected output: Working baseline methods that use the same candidate routes as the SNN.
+Stage 6 — Testing and Evaluation
+The model will be tested using different route-selection scenarios.
+For each scenario, the SNN-selected route will be evaluated against the shortest-route and fastest-route baselines using the predefined metrics.
+The evaluation will examine:
+- Whether the SNN selects the same route as either baseline.
+- How its selected route differs in distance.
+- How its selected route differs in estimated travel time.
+- How its estimated CO₂ emissions compare with the reference routes.
+- Whether the model's decisions change under different test conditions.
+- Whether the results are consistent across repeated runs, where relevant.
+The evaluation will not assume that a route selected by the SNN is inherently better or worse. The results will be interpreted according to the observed outcomes and documented limitations.
+Expected output: Experimental results, baseline comparisons, and an analysis of the observed trade-offs.
+8. Data Sources
+8.1. Drosophila Connectome
+Open-access connectome data will be investigated to examine connections among relevant neural circuits.
+Janelia Male CNS Connectome
+- Project Information
+- Connectome Data Downloads
+- neuPrint Interface
+- 3D Connectome Explorer
+The connectome will be used selectively. Rather than processing the entire dataset, the project will focus on neurons and circuits relevant to the biological research.
+For each candidate connection, the team will record the available evidence, source neuron, target neuron, direction, and synapse count where accessible.
+The team will distinguish between:
+- Connections described in scientific literature.
+- Connections observed in the selected connectome dataset.
+- Connections that could not be verified.
+- Assumptions introduced for the computational model.
+The availability of a connection in the Male CNS dataset may depend on neuron identification, annotations, dataset coverage, and query limitations. Failure to verify a connection does not by itself prove that the connection does not exist biologically.
+Synapse counts will be interpreted cautiously and will not automatically be considered direct measures of functional connection strength.
+8.2. Biological Literature
+Scientific publications and neuroscience resources will be used to identify navigation mechanisms and interpret neural circuit information.
+Initial references include:
+- Green and Maimon (2018), Current Opinion in Neurobiology. DOI: 10.1016/j.conb.2018.06.010
+- Lu et al. (2022), Nature. DOI: 10.1038/s41586-021-04191-x
+- Westeinde et al. (2024), Nature. https://www.nature.com/articles/s41586-024-07039-2
+- Central Complex Connectome Research
+Additional references will be documented in the biological research and neural circuit mapping documents.
+Specific biological functions and connections will be attributed to their sources rather than assumed from neuron names alone.
+8.3. Road Route Data
+Alternative routes will be collected from suitable mapping or routing sources.
 Potential sources include:
-
-- [OpenStreetMap](https://www.openstreetmap.org/)
+- OpenStreetMap
 - Open-source routing tools that use OpenStreetMap data.
-- Other routing services, subject to data availability and usage conditions.
-
-The final source and collection method will be documented.
-
-Real, API-derived, and synthetic data will be clearly distinguished.
-
-### 8.4. CO₂ Estimation
-
+- Other routing services, provided their data access and usage conditions are suitable.
+The data source and collection method will be documented.
+Real data, API-derived data, and synthetic data will be clearly distinguished.
+All compared methods will use the same candidate route set for each test case.
+8.4. CO₂ Emission Estimation
 CO₂ emissions will be estimated using a documented method and explicit assumptions.
+Depending on data availability, the estimate may account for vehicle type, route distance, speed, fuel consumption, and emission factors.
+The selected method should be applied consistently across candidate routes.
+CO₂ values will be reported as estimates rather than direct measurements of actual vehicle emissions.
+The limitations of the estimation method will be documented.
+9. Performance Metrics
+The following metrics will be used to evaluate route-selection outcomes.
+Metric	Unit	Purpose
+Distance	km	Measures the length of the selected route.
+Estimated Travel Time	minutes	Measures the estimated journey duration.
+Estimated CO₂ Emissions	kg CO₂	Estimates the environmental impact of the selected route.
+Distance Difference	%	Compares the selected route with the shortest-route baseline.
+Travel Time Difference	%	Compares the selected route with the fastest-route baseline.
+CO₂ Difference	%	Compares estimated emissions with a specified reference route.
+Agreement with Shortest Route	Yes/No	Indicates whether the SNN selects the same route as the shortest-route baseline.
+Agreement with Fastest Route	Yes/No	Indicates whether the SNN selects the same route as the fastest-route baseline.
+Agreement with Lowest-CO₂ Route	Yes/No	Indicates whether the SNN selects the candidate with the lowest estimated emissions.
 
-Depending on data availability, the calculation may consider vehicle type, distance, speed, fuel consumption, and emission factors.
 
-Estimated emissions will be reported as estimates rather than direct measurements.
+Percentage Difference Formulas
+Distance Difference
+((Selected Route Distance - Shortest Route Distance)
+ / Shortest Route Distance) × 100
 
-## 9. Evaluation Metrics
+Travel Time Difference
+((Selected Route Travel Time - Fastest Route Travel Time)
+ / Fastest Route Travel Time) × 100
 
-The primary evaluation metrics are:
+CO₂ Difference
+((Selected Route CO₂ - Reference Route CO₂)
+ / Reference Route CO₂) × 100
 
-| Metric | Unit | Purpose |
-|---|---|---|
-| Distance | km | Measures the selected route's length. |
-| Estimated Travel Time | minutes | Measures the expected journey duration. |
-| Estimated CO₂ Emissions | kg CO₂ | Estimates the environmental impact of the route. |
-| Distance Difference | % | Compares the selected route with the shortest-path reference. |
-| Travel-Time Difference | % | Compares the selected route with the fastest-path reference. |
-| CO₂ Difference | % | Compares estimated emissions with a defined reference route. |
-| Agreement with Shortest Path | Yes/No | Indicates whether the selected route matches the shortest-path choice. |
-| Agreement with Fastest Path | Yes/No | Indicates whether the selected route matches the fastest-path choice. |
-| Agreement with Minimum-CO₂ Route | Yes/No | Indicates whether the selected route matches the lowest-emission candidate. |
-
-### Percentage Difference Formulas
-
-**Distance Difference**
-
-```text
-((Selected Distance - Shortest Distance) / Shortest Distance) × 100
-```
-
-**Travel-Time Difference**
-
-```text
-((Selected Travel Time - Fastest Travel Time) / Fastest Travel Time) × 100
-```
-
-**CO₂ Difference**
-
-```text
-((Selected CO₂ - Reference CO₂) / Reference CO₂) × 100
-```
-
-The reference used for the CO₂ comparison must be explicitly specified.
-
-A positive percentage indicates a higher value than the reference, while a negative percentage indicates a lower value.
-
-## 10. Test Scenarios
-
-The model will be evaluated using scenarios designed to reveal differences between routing methods.
-
-Potential scenarios include:
-
-1. **Different Shortest and Fastest Routes:** The minimum-distance route differs from the minimum-time route.
-2. **Longer Route with Lower CO₂:** A longer candidate route has lower estimated emissions.
-3. **Different Optimal Candidates:** The shortest, fastest, and lowest-CO₂ routes are different.
-4. **Changing Directional Inputs:** Heading-related inputs vary, if supported by the implemented model.
-5. **Increasing Route Alternatives:** The number of candidate routes increases.
-
-The final test dataset and evaluation procedure will be documented.
-
-The scenarios are intended to investigate the model's behaviour, not to guarantee a particular result.
-
-## 11. Interdisciplinary Team Responsibilities
-
-### Molecular Biology and Genetics
-
-- Research Drosophila navigation behaviour.
+The reference route used for the CO₂ comparison must be clearly identified.
+A positive percentage difference means the selected route has a higher value than the reference for that metric. A negative percentage difference means it has a lower value.
+If a reference value is zero or unavailable, the percentage difference must not be calculated using the formula above. The limitation should instead be documented, and an appropriate alternative comparison may be reported.
+These metrics are used for evaluation after route selection. They are not combined into a weighted score that determines the SNN's choice.
+10. Test Scenarios
+The model will be evaluated under different scenarios to investigate its route-selection behavior.
+Example scenarios include:
+1. Different Shortest and Fastest Routes: The route with the lowest distance differs from the route with the lowest estimated travel time.
+2. Longer Route with Lower Estimated CO₂: A longer candidate route has lower estimated emissions than a shorter alternative.
+3. Different Best Routes Across Metrics: The shortest, fastest, and lowest-CO₂ routes are all different.
+4. Changes in Directional Information: Heading- or direction-related inputs are varied if supported by the model.
+5. Increasing Number of Candidate Routes: The number of alternative routes available to the model is increased.
+6. Repeated Runs: The same scenario is run multiple times to examine the consistency of the SNN's decisions, where applicable.
+7. Tied Route Attributes: Two or more candidate routes have equal or very similar values for one or more metrics.
+The final test dataset and evaluation method will be documented separately.
+These scenarios are designed to investigate the model's behavior, not to guarantee a particular result.
+11. Interdisciplinary Team Responsibilities
+Molecular Biology and Genetics
+- Investigate Drosophila navigation behavior.
 - Identify relevant biological mechanisms and neural circuits.
-- Explain the biological functions of selected circuits.
-- Provide a concise biological specification supported by scientific sources.
-
-### Biomedical Engineering
-
-- Investigate connections between selected neurons and circuits.
+- Explain the reported biological functions of selected neurons and circuits.
+- Prepare a concise biological research document supported by scientific sources.
+- Review whether the computational abstractions are consistent with the cited biological evidence.
+Biomedical Engineering
+- Investigate connections among selected neurons and circuits.
 - Examine available connectome data.
-- Prepare a neuron-to-neuron mapping.
-- Propose computational representations of the selected circuits.
-- Document data limitations and modelling assumptions.
-
-### Software Development
-
-- Establish the development environment and dependencies.
-- Prepare the route data pipeline and data structures.
-- Implement data validation and preprocessing.
-- Develop shortest-path and fastest-path baselines.
-- Implement the Drosophila-inspired computational model.
+- Prepare the neuron and connection mapping table.
+- Record source neurons, target neurons, connection directions, and synapse counts where available.
+- Help identify a feasible minimum circuit for the initial SNN prototype.
+- Distinguish verified data from assumptions and unverified connections.
+- Document data limitations and modeling assumptions.
+- Prepare the minimum circuit diagram.
+Software Development
+- Define the development environment and dependencies.
+- Prepare route data structures and processing infrastructure.
+- Develop data validation and preprocessing procedures.
+- Implement the shortest-route and fastest-route baselines.
+- Develop the Drosophila-inspired SNN model.
+- Implement the mapping from model output to a selected candidate route.
 - Integrate the model with the route dataset.
 - Produce reproducible evaluation outputs.
 - Maintain the GitHub repository and technical documentation.
-
-### Industrial Engineering
-
+Industrial Engineering
 - Define performance metrics and comparison methods.
 - Design route-selection test scenarios.
 - Prepare and document route test data.
-- Specify the CO₂ estimation method and assumptions.
-- Analyse performance differences and trade-offs.
+- Define the CO₂ estimation method and assumptions.
+- Compare the SNN's selections with the baseline routes.
+- Analyze differences in distance, travel time, and estimated CO₂ emissions.
+- Investigate trade-offs without assuming that one metric must dominate the others.
 - Summarize experimental findings.
-
-## 12. Expected Deliverables
-
-The project is expected to produce:
-
-1. Biological Navigation Specification.
-2. Neural Circuit Mapping.
-3. Standardized Route Dataset.
-4. Computational Route-Selection Model.
-5. Shortest-Path and Fastest-Path Baselines.
-6. Evaluation Framework.
-7. Experimental Results and Comparisons.
-8. Final Technical Report.
-
-These deliverables will collectively form the proposed engineering design and its evaluation.
-
-## 13. Assumptions and Limitations
-
-The project has several important limitations:
-
+12. Expected Deliverables
+The expected project deliverables are:
+1. Biological Navigation Research Document.
+2. Neural Circuit Mapping Table.
+3. Connectome Verification Table.
+4. Minimum SNN Circuit Diagram.
+5. Documented Modeling Assumptions and Limitations.
+6. Standardized Route Dataset.
+7. Drosophila-Inspired SNN Route-Selection Model.
+8. Shortest-Route and Fastest-Route Baselines.
+9. Route-Selection Evaluation Framework.
+10. Experimental Results and Baseline Comparisons.
+11. Analysis of Distance, Travel Time, and Estimated CO₂ Trade-offs.
+12. Final Technical Report.
+Together, these deliverables will document the engineering design, implementation, and evaluation of the proposed system.
+13. Assumptions and Limitations
+Important project limitations include:
 - The computational model will simplify biological navigation mechanisms.
-- Selected neural circuits may not represent every mechanism involved in Drosophila navigation.
-- Connectome connectivity alone does not fully explain neural dynamics or function.
-- Mapping biological circuit properties to route-selection features requires explicit modelling assumptions.
-- Route and travel-time data may not represent all real-world traffic conditions.
-- CO₂ estimates depend on the chosen estimation method and assumptions.
+- The selected neural circuits may not represent every mechanism involved in Drosophila navigation.
+- Connectome connections alone do not fully explain neural dynamics or biological function.
+- The available connectome may not verify every connection reported in the literature.
+- Biological circuit properties must be mapped to computational functions through explicit modeling assumptions.
+- The mapping from neural activity to a human road-route choice is an engineering abstraction.
+- Drosophila does not biologically navigate human road networks; the project applies selected navigation principles to a different problem domain.
+- The SNN's output may depend on its architecture, parameters, input representation, and route-choice mapping.
+- Available route and travel-time data may not represent all real traffic conditions.
+- CO₂ estimates depend on the chosen estimation method and its assumptions.
 - Results may depend on the number and characteristics of candidate routes.
-- A different decision from conventional routing methods does not automatically imply better performance.
-- Lower estimated CO₂ emissions do not necessarily mean that a route is better according to every evaluation criterion.
-
+- A decision that differs from a conventional method does not automatically indicate better performance.
+- Lower estimated CO₂ emissions do not imply that a route is better under every metric.
+- The shortest or fastest baseline is a comparison reference, not a required target for the SNN.
 These limitations will be considered when interpreting the experimental results.
-
-## 14. Reproducibility and Project Management
-
+14. Reproducibility and Project Management
 To support reproducible experiments:
-
-- Keep source code and data-preparation scripts under version control.
-- Document dataset sources and retrieval dates.
-- Use consistent units for route attributes.
-- Distinguish real, API-derived, and synthetic data.
-- Document missing values and preprocessing decisions.
-- Record CO₂ estimation assumptions.
-- Use the same candidate routes for all compared selection methods.
-- Record model configurations and parameters.
-- Save evaluation results in a structured format.
-- Do not commit API keys, credentials, or other secrets to the repository.
-
-Large datasets may be stored separately when repository size or licensing makes version control impractical. Instructions for obtaining the required data should then be documented.
-
-## 15. Future Work
-
-Potential extensions include:
-
-- Incorporating additional verified navigation-related neural circuits.
-- Testing alternative computational representations of neural connectivity.
-- Exploring more detailed neural dynamics if time and results justify the additional complexity.
-- Evaluating additional route-selection criteria.
-- Testing routes from additional geographical regions.
+- Source code and data preparation scripts will be maintained under version control.
+- Data sources and access dates will be documented.
+- Consistent units will be used for route attributes.
+- Real, API-derived, and synthetic data will be distinguished.
+- Missing values and preprocessing decisions will be documented.
+- CO₂ estimation assumptions will be recorded.
+- All compared methods will use the same candidate routes.
+- Model configurations and parameters will be recorded.
+- Neural circuit sources and verification status will be documented.
+- Experimental results will be stored in a structured format.
+- API keys, credentials, and other confidential information will not be committed to the repository.
+Large datasets may be stored outside GitHub due to repository size or licensing restrictions. If so, the method for accessing the required data will be documented.
+15. Future Work
+The following extensions may be considered if time and resources permit:
+- Incorporating additional neural circuits after their relevance and connectivity have been verified.
+- Testing alternative computational representations of neural connections.
+- Investigating more detailed neural dynamics.
+- Exploring different mappings between neural activity and candidate route selection.
+- Evaluating additional route characteristics.
+- Testing the model in different geographic areas.
 - Investigating more detailed traffic and vehicle-emission models.
-- Developing a user interface for visualizing route-selection decisions.
-
-These extensions are optional and will be considered after the core model and evaluation framework are established.
-
-## 16. Expected Contribution
-
-This project aims to connect biological navigation research with computational decision-making and sustainability evaluation through a small, testable engineering system.
-
-By translating selected principles from Drosophila navigation into a simplified computational model, the project will investigate how biologically inspired decision-making compares with conventional route-selection methods.
-
-The main contribution will be an experimental evaluation of:
-
-- What the proposed model selects.
-- How its decisions differ from conventional baselines.
-- How those decisions affect distance, travel time, and estimated CO₂ emissions.
-- Which trade-offs emerge under different test scenarios.
-
-The project prioritizes a feasible and interpretable engineering design rather than a complete biological brain simulation.
-
----
-
-**Project:** Drosophila-Inspired Sustainable Route Selection  
-**Approach:** Biologically inspired computational route selection  
-**Primary evaluation criteria:** Distance, estimated travel time, and estimated CO₂ emissions  
-**Project type:** Interdisciplinary Design Project
+- Developing a user interface to visualize route-selection decisions.
+These extensions are optional. The priority is to complete and evaluate the core model.
+16. Expected Project Contribution
+This project aims to develop a small, testable engineering system that combines biological navigation research, computational decision-making, and sustainability evaluation.
+By translating selected principles of Drosophila navigation into a simplified Spiking Neural Network, the project will investigate how biologically inspired route-selection decisions compare with conventional methods.
+The main contribution is the experimental investigation of the following questions:
+- Which route does the proposed SNN select?
+- How do its decisions differ from conventional route-selection methods?
+- How do its decisions affect distance, estimated travel time, and estimated CO₂ emissions?
+- What trade-offs emerge across different test scenarios?
+- Which aspects of the model's behavior can be explained by the selected neural circuit and the engineering assumptions?
+The project prioritizes a feasible and interpretable engineering design rather than a complete simulation of the biological brain.
