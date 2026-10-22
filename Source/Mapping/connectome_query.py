@@ -19,7 +19,7 @@ neuron_name = "DNge104"
 # Retrieve neuron information
 neurons, synapse_distribution = fetch_neurons(neuron_name)
 
-print("\n=== NEURON INFORMATION ===")
+print("\nNeuron Information")
 print(neurons[["bodyId", "type", "instance", "pre", "post"]].to_string(index=False))
 
 # Retrieve outgoing connections
@@ -37,15 +37,15 @@ incoming_neurons, incoming_connections = fetch_adjacencies(
 )
 
 # Display outgoing connections
-print("\n=== OUTGOING CONNECTIONS ===")
+print("\nOutgoing Connections")
 print(f"Total connections: {len(outgoing_connections)}")
 print(outgoing_connections.head(20).to_string(index=False))
 
 # Display incoming connections
-print("\n=== INCOMING CONNECTIONS ===")
+print("\nIncoming Connections")
 print(f"Total connections: {len(incoming_connections)}")
 print(incoming_connections.head(20).to_string(index=False))
 
-print("\n=== COLUMN NAMES ===")
+print("\nColumn Names")
 print("Outgoing:", outgoing_connections.columns.tolist())
 print("Incoming:", incoming_connections.columns.tolist())
