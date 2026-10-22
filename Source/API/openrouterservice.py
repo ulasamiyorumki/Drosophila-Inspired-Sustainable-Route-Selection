@@ -313,9 +313,9 @@ if __name__ == "__main__":
 
         baselines = client.identify_baselines(routes)
         print("\nBaseline Methods")
-        print(f"• Shortest Route (Shortest Path): {baselines['shortest_route_id']}")
-        print(f"• Fastest Route (Fastest Path):   {baselines['fastest_route_id']}")
-        print(f"• Lowest CO2 Route (Min CO2):     {baselines['lowest_co2_route_id']}\n")
+        print(f"• Shortest Route:{baselines['shortest_route_id']}")
+        print(f"• Fastest Route:{baselines['fastest_route_id']}")
+        print(f"• Lowest CO2 Route):{baselines['lowest_co2_route_id']}\n")
 
     except Exception as err:
         print(f"\nError during route query: {err}")
