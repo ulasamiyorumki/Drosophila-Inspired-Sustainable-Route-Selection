@@ -26,14 +26,50 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 class OpenRouteServiceClient:
     BASE_URL = "https://api.openrouteservice.org"
 
+    # Kaynak: Avrupa Komisyonu, COM(2024) 122 final, Tablo 3.
+    # Katsayılar kg CO2/km cinsindendir (g CO2/km değerleri 1000'e bölünerek dönüştürülmüştür).
     EMISSION_FACTORS = {
-        "passenger_car_default": 0.120,
-        "petrol_medium": 0.145,
-        "diesel_medium": 0.130,
-        "hybrid": 0.085,
-        "suv_heavy": 0.190,
-        "electric_grid_avg": 0.050,
+        # Gerçek Sürüş Değerleri (Real-World Driving Emissions - kg CO2/km)
+        "passenger_car_default": 0.1803,          # Benzinli + dizel birleşik filo ortalaması (180.3 g/km)
+        "petrol": 0.1798,                         # Benzinli (179.8 g/km)
+        "diesel": 0.1810,                         # Dizel (181.0 g/km)
+        "petrol_diesel_combined": 0.1803,         # Benzinli + dizel, birleşik (180.3 g/km)
+        "phev_petrol": 0.1359,                    # Şarj edilebilir hibrit (PHEV), benzinli (135.9 g/km)
+        "phev_diesel": 0.1533,                    # Şarj edilebilir hibrit (PHEV), dizel (153.3 g/km)
+        "phev_combined": 0.1394,                  # Şarj edilebilir hibrit (PHEV), birleşik (139.4 g/km)
+
+        # Türkçe anahtarlar (Gerçek Sürüş)
+        "benzinli": 0.1798,
+        "dizel": 0.1810,
+        "benzinli_dizel_birlesik": 0.1803,
+        "phev_benzinli": 0.1359,
+        "phev_dizel": 0.1533,
+        "phev_birlesik": 0.1394,
+
+        # WLTP Laboratuvar Test Değerleri (WLTP CO2 - kg CO2/km)
+        "petrol_wltp": 0.1453,                    # Benzinli WLTP (145.3 g/km)
+        "diesel_wltp": 0.1532,                    # Dizel WLTP (153.2 g/km)
+        "petrol_diesel_combined_wltp": 0.1488,    # Benzinli + dizel, birleşik WLTP (148.8 g/km)
+        "phev_petrol_wltp": 0.0402,               # PHEV benzinli WLTP (40.2 g/km)
+        "phev_diesel_wltp": 0.0372,               # PHEV dizel WLTP (37.2 g/km)
+        "phev_combined_wltp": 0.0396,             # PHEV birleşik WLTP (39.6 g/km)
+
+        # Türkçe anahtarlar (WLTP)
+        "benzinli_wltp": 0.1453,
+        "dizel_wltp": 0.1532,
+        "benzinli_dizel_birlesik_wltp": 0.1488,
+        "phev_benzinli_wltp": 0.0402,
+        "phev_dizel_wltp": 0.0372,
+        "phev_birlesik_wltp": 0.0396,
+
+        # Geriye dönük uyumluluk takma adları (Backward-compatibility)
+        "petrol_medium": 0.1798,
+        "diesel_medium": 0.1810,
+        "hybrid": 0.1394,
+        "suv_heavy": 0.1900,
+        "electric_grid_avg": 0.0500,
     }
+
 
     def __init__(self, api_key: str | None = None):
         self.api_key = api_key or os.getenv("openrouter_key")
