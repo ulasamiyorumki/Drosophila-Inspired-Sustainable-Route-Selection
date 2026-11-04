@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph DATA["Çağrı anındaki rota verisi"]
+    ORS["OpenRouteService / rota adayları"] --> SNAP["Tek veri anlık görüntüsü<br/>rota ID · mesafe · süre · CO₂*"]
+  end
+  SNAP --> ENC["Özellik kodlama ve normalizasyon<br/>ağırlıklar model parametresi"]
+  ENC --> CAND["Rota başına aday LIF birimleri<br/>(sanal popülasyon)"]
+  CAND --> WTA["Rekabet / winner-take-all<br/>(model varsayımı)"]
+  WTA --> SELECT["Seçilen rota ID"]
+  SELECT --> ANALYSIS["Terminal / dashboard<br/>seçilen kaydın metriklerini göster"]
+
+  subgraph HEADING["Opsiyonel: biyolojik heading-state alt devresi"]
+    EP["E-PG<br/>heading aktivite tepesi"] --> P1["P-EN1<br/>dönüşe göre bump güncelleme"]
+    P1 -. "male-cns:v1.0: PEN_a → EPG özeti var" .-> EP
+    EP -. "male-cns:v1.0: EPG → Delta7 özeti var" .-> D7["Δ7<br/>inhibitory network contribution"]
+    D7 -. "Delta7 → PEN_b summary observed" .-> P2["P-EN2 / PEN_b"]
+    P2 -. "optional model feedback; not route choice" .-> EP
+  end
+  SELECT -. "destination bearing, if modeled" .-> EP
+
+  classDef bio fill:#e8f2ff,stroke:#366a9b,color:#142b42;
+  classDef hyp fill:#fff3d6,stroke:#b78000,color:#392900;
+  class EP,P1,P2,D7 bio;
+  class ENC,CAND,WTA hyp;
+  %% CO2 is provider-supplied only if present in the selected ORS response; otherwise calculate and label it as an estimate.
