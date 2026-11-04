@@ -145,12 +145,108 @@ def select_geometric_heading_rule(routes: List[Dict[str, Any]], time_weighted: b
     }
 
 
+def compute_route_total_turning(route: Dict[str, Any]) -> float:
+    """Calculate the cumulative absolute change in bearing (degrees) along the route."""
+    steps = route.get("steps", [])
+    if len(steps) < 2:
+        return 0.0
+
+    total_turn = 0.0
+    for i in range(1, len(steps)):
+        th_prev = steps[i - 1].get("heading_deg", 0.0)
+        th_curr = steps[i].get("heading_deg", 0.0)
+        d_th = abs(circular_diff_deg(th_curr, th_prev))
+        total_turn += d_th
+    return total_turn
+
+
+def select_total_turning_baseline(routes: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """B6 Baseline: Select candidate route with minimum total absolute turning (degrees)."""
+    if not routes:
+        raise ValueError("Route list is empty.")
+    scored = []
+    for r in routes:
+        t = compute_route_total_turning(r)
+        scored.append((t, r))
+    scored.sort(key=lambda item: (item[0], item[1]["route_id"]))
+    best_t, best_r = scored[0]
+    return {
+        "method_id": "B6",
+        "method_name": "Min Total Turning",
+        "selected_route_id": best_r["route_id"],
+        "selected_route": best_r,
+        "score_value": round(best_t, 2),
+        "score_unit": "degrees_total_turn",
+        "all_scores": {r["route_id"]: round(t, 2) for t, r in scored}
+    }
+
+
+def select_turn_density_baseline(routes: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """B7 Baseline: Select candidate route with minimum turn density (degrees per km)."""
+    if not routes:
+        raise ValueError("Route list is empty.")
+    scored = []
+    for r in routes:
+        t = compute_route_total_turning(r)
+        dist = max(1e-3, r.get("distance_km", 1.0))
+        density = t / dist
+        scored.append((density, r))
+    scored.sort(key=lambda item: (item[0], item[1]["route_id"]))
+    best_d, best_r = scored[0]
+    return {
+        "method_id": "B7",
+        "method_name": "Min Turn Density",
+        "selected_route_id": best_r["route_id"],
+        "selected_route": best_r,
+        "score_value": round(best_d, 2),
+        "score_unit": "deg_per_km",
+        "all_scores": {r["route_id"]: round(d, 2) for d, r in scored}
+    }
+
+
+def select_fixed_goal_heading_rule(routes: List[Dict[str, Any]], time_weighted: bool = True) -> Dict[str, Any]:
+    """
+    B8 Baseline: Fixed-goal heading-error rule (geometric counterpart of G0).
+    Evaluates angular deviation against a single fixed origin->destination goal bearing.
+    """
+    if not routes:
+        raise ValueError("Route list is empty.")
+    scored = []
+    for r in routes:
+        g0 = r.get("destination_bearing_deg", 0.0)
+        steps = r.get("steps", [])
+        tot_err = 0.0
+        tot_w = 0.0
+        for s in steps:
+            th = s.get("heading_deg", 0.0)
+            err = abs(circular_diff_deg(th, g0))
+            w = s.get("duration_sec", 1.0) if time_weighted else s.get("distance_km", 0.1)
+            tot_err += err * w
+            tot_w += w
+        mean_err = tot_err / tot_w if tot_w > 0 else 0.0
+        scored.append((mean_err, r))
+    scored.sort(key=lambda item: (item[0], item[1]["route_id"]))
+    best_err, best_r = scored[0]
+    return {
+        "method_id": "B8",
+        "method_name": "Fixed-Goal Heading-Error Rule (G0 Reference)",
+        "selected_route_id": best_r["route_id"],
+        "selected_route": best_r,
+        "score_value": round(best_err, 2),
+        "score_unit": "degrees_mean_error",
+        "all_scores": {r["route_id"]: round(e, 2) for e, r in scored}
+    }
+
+
 def evaluate_all_baselines(routes: List[Dict[str, Any]], seed: int = 42) -> Dict[str, Any]:
-    """Run all baseline methods (B1-B5) on the candidate route set."""
+    """Run all baseline methods (B1-B8) on the candidate route set."""
     return {
         "B1_shortest": select_shortest_route(routes),
         "B2_fastest": select_fastest_route(routes),
         "B3_lowest_co2": select_lowest_co2_route(routes),
         "B4_random": select_random_route(routes, seed=seed),
-        "B5_geometric": select_geometric_heading_rule(routes, time_weighted=True)
+        "B5_geometric": select_geometric_heading_rule(routes, time_weighted=True),
+        "B6_total_turning": select_total_turning_baseline(routes),
+        "B7_turn_density": select_turn_density_baseline(routes),
+        "B8_fixed_goal": select_fixed_goal_heading_rule(routes, time_weighted=True)
     }
