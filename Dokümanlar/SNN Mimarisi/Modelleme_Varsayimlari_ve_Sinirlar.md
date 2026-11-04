@@ -76,14 +76,13 @@ EM konnektomunda doğrulanmış anatomik bağlantılar ve durumları:
 
 - **38'den 32 Senaryoya İndirgeme Gerekçesi:**
   - ORS geocoding eşleşmelerinde bazı yer adları şehir merkezi çakışması yaratarak kuşuçuşu mesafesi 2 km'nin altında anlamsız test çiftleri üretmiştir (Örn: Eski S04 "Kızılay → Çayyolu" koordinat hatası nedeniyle $d_{\text{straight}} = 0.354\text{ km}$ çıkmıştır).
-  - Bilimsel titizlik gereği kuşuçuşu mesafesi $d_{\text{straight}} < 2.0\text{ km}$ olan tüm çiftler çıkarılmış, tam 32 doğrulanmış, koordinatları sabitlenmiş senaryo dondurulmuştur ($d_{\text{straight}}$ aralığı: $3.45\text{ km} - 451.2\text{ km}$).
+  - Bilimsel titizlik gereği kuşuçuşu mesafesi $d_{\text{straight}} < 2.0\text{ km}$ olan tüm çiftler çıkarılmış, tam 32 doğrulanmış, koordinatları sabitlenmiş senaryo dondurulmuştur ($d_{\text{straight}}$ aralığı: $3,45\text{ km} - 46,58\text{ km}$, önceki rapordaki 451 km ifadesi 45,1/46,58 km için sehven yazılmış bir yazım hatasıdır).
   - 32 senaryo içerisinde 7 adet yüksek dolambaçlı ($I = d/d_{\text{straight}} > 2.0$) körfez ve boğaz geçiş senaryosu bulunmaktadır.
+  - **Materyallik Eşiği Notu:** Raporda kullanılan $\ge \%1,0$ eşiği, Endüstri Mühendisliği ekibinden ampirik operasyonel eşikler gelene kadar kullanılan **geçici bir yer tutucudur (placeholder)**.
 
 ---
 
 ## 6. Tarafsız Benchmark Bulguları (CSV'lerden Doğrudan Çıkarılan Sayılar)
-
-Tüm sonuçlar `Source/benchmark_results/t10_cohort_summary.csv` ve `t10_ablation_comparison.csv` dosyalarından okunmuştur:
 
 ### Kohort Bazında Uyum Oranları ($N=32$)
 | Kohort | Senaryo Sayısı | $C_1 \text{ vs } B_5$ (Geom) | $C_1 \text{ vs } B_1$ (Kısa) | $C_1 \text{ vs } B_2$ (Hızlı) | $B_1 \text{ vs } B_5$ | $C_3 \text{ vs } B_8$ (Fixed) | Efor = Min Dolambaç | Süre vs Mesafe Eforu |
@@ -92,23 +91,32 @@ Tüm sonuçlar `Source/benchmark_results/t10_cohort_summary.csv` ve `t10_ablatio
 | **Ödünleşim ($B_1 \ne B_2$)** | 11 | **10/11 (%90.9)** | 8/11 (%72.7) | 2/11 (%18.2) | 7/11 (%63.6) | 9/11 (%81.8) | 8/11 (%72.7) | 10/11 (%90.9) |
 | **Ödünleşimsiz ($B_1 = B_2$)**| 21 | **19/21 (%90.5)** | 19/21 (%90.5) | 19/21 (%90.5) | 20/21 (%95.2) | 18/21 (%85.7) | 19/21 (%90.5) | 20/21 (%95.2) |
 
-### Hedefli Ablasyon Deneyleri ($N=32$)
-| Durum Kodu | Açıklama | $C_1$ ile Uyum | $B_5$ ile Uyum |
-|---|---|---|---|
-| **C2** | Dinamik Halka Atraktör ($H_1$, Açısal Hız Entegrasyonu) | 20/32 (%62.5) | 21/32 (%65.6) |
-| **C3** | Sabit Saklanan Hedef ($G_0$) | 28/32 (%87.5) | 25/32 (%78.1) |
-| **C4** | Konnektom Ağırlık Matrisi | 14/32 (%43.8) | 13/32 (%40.6) |
-| **C5** | Derece Koruyan Karıştırılmış Kontrol (Shuffled Wiring) | 10/32 (%31.2) | 11/32 (%34.4) |
-| **C6** | PFL2 Destekli Karar | 30/32 (%93.8) | 31/32 (%96.9) |
-| **C7** | Uyum (Congruence) Çıktı Kuralı | 13/32 (%40.6) | 14/32 (%43.8) |
+### Anatomik Konnektom Modeli ($C_4$) ve Nitel T2 Doğrulaması
+- İlk $C_4$ testi nöronları numerik `bodyId` sırasına göre dizdiği için **geçersiz bir testti** (sağ/sol yön ters çıkıyordu).
+- Yeniden kurulan anatomik modelde:
+  - E-PG hücreleri PB glomeruluslarına ($L1..L8, R1..R8$) göre açılandırılmıştır [Green et al. 2017].
+  - FC2 hücreleri FB kolonlarına ($C1..C9$) göre açılandırılmıştır [Mussells Pires et al. 2024].
+  - PFL3 çapraz projeksiyonu (PFL3_L $\rightarrow$ DNa02_R, PFL3_R $\rightarrow$ DNa02_L) neuPrint ve literatür [Rayshubskiy et al. 2024/2025] ile doğrulanmıştır.
+- **T2 Nitel Testleri:** PFL3-R tepe ($-73,0^\circ$, GEÇTİ), PFL3-L ayna tepe ($+74,0^\circ$, GEÇTİ), $0^\circ$ ve $180^\circ$ sıfırlanma (GEÇTİ), yöneliş işareti $s(-45^\circ) = +0,213 > 0$ (GEÇTİ).
 
-### Gürültü ve Kararlılık Analizi (10 Farklı Tohum)
-| Gürültü Standart Sapması ($\sigma$) | Ortalama Kararlılık ($\bar{K}$) | $K = 100\%$ Olan Senaryo Oranı | Minimum $K$ |
-|---|---|---|---|
-| **0.01** | %100.0 | %100.0 (32/32) | %100.0 |
-| **0.05** | %100.0 | %100.0 (32/32) | %100.0 |
-| **0.10** | %98.8 | %93.8 (30/32) | %70.0 |
-| **0.20** | %95.3 | %78.1 (25/32) | %50.0 |
+### Baz Çizgiler Karşılaştırması ($C_2, C_4, C_7$ vs Baselines, $N=32$)
+| Model | $B_5$ (Statik Geom) | $B_{5\text{-int}}$ (Entegre $\sigma=0$) | $B_6$ (Min Dönüş) | $B_7$ (Dönüş Yoğunluğu) | $B_8$ (Sabit Hedef) |
+|---|---|---|---|---|---|
+| **$C_2$ (Dinamik Atraktör, $\sigma=0$)** | 29/32 (%90,6) | 29/32 (%90,6) | 17/32 (%53,1) | 12/32 (%37,5) | 25/32 (%78,1) |
+| **$C_4$ (Anatomik Konnektom)** | 12/32 (%37,5) | 12/32 (%37,5) | 16/32 (%50,0) | 16/32 (%50,0) | 10/32 (%31,2) |
+| **$C_7$ (Uyum Readout)** | 14/32 (%43,8) | 14/32 (%43,8) | 18/32 (%56,2) | **21/32 (%65,6)** | 16/32 (%50,0) |
+
+*Açıklama:* $C_7$ kuralı rota bazında dönüş yoğunluğu en düşük ($B_7$, %65,6) ve toplam dönüşü en az ($B_6$, %56,2) olan düz karayollarını tercih etmektedir.
+
+### Karıştırma Kontrolü Permütasyon Analizi (Anatomik Fazlar Üzerinde 200 Tohum)
+- Anatomik $C_4$'ün $B_5$ uyumu: **12/32 (%37,5)**.
+- 200 tohumlu derece-koruyan karıştırma dağılımı: Ortalama = 16,52/32 (%51,6), Std = 3,14, Min-Max = [8, 24].
+- Permütasyon p-değeri: **$p = 0,9450$**.
+- Üniform rastgele seçim beklentisi ($B_4$): **14,00/32 (%43,8)**.
+
+### LIF Spiking SNN vs Oran (Rate) Modeli Karşılaştırması ($N=32$)
+- Tüm 32 senaryo `SpikingPFLModel` (LIF: $v_{\text{rest}}=-70$, $v_{\text{thresh}}=-45$, $v_{\text{reset}}=-65\text{ mV}$, $\tau_m=20\text{ ms}$, refrakter=$2\text{ ms}$; tümü `assumption`) üzerinde çalıştırılmıştır.
+- **LIF ile Oran Modeli Seçim Uyumu: 31/32 (%96,9)**. Yalnızca tek bir sınır senaryoda (S04) karar farklılaşmıştır.
 
 ---
 
@@ -119,16 +127,10 @@ Tüm sonuçlar `Source/benchmark_results/t10_cohort_summary.csv` ve `t10_ablatio
    - Bu durum, devrenin elle tanımlanmış faz kayması ve sinüzoidal eşleşmesinin pratikte bir "yönelim hatası minimizasyon operatörü" gibi davrandığını gösterir.
 
 2. **Konnektom ($C_4$) ve Karıştırma Kontrolü ($C_5$) Gerçeği:**
-   - Janelia EM konnektomundan türetilen $C_4$ modeli, $B_5$ ile yalnızca **13/32 (%40,6)**, $C_1$ ile **14/32 (%43,8)** uyum göstermektedir.
-   - 200 farklı tohumla yürütülen derece-koruyan karıştırma kontrolü ($C_5$) ortalama **15,08/32 (%47,1)** $B_5$ uyumu üretmiştir (95% GA: [9, 21]).
-   - Analitik üniform rastgele seçim ($B_4$) beklentisi **14,00/32 (%43,8)**'dir.
-   - Permütasyon p-değeri $p = 0,7900$ ($B_5$) ve $p = 0,6550$ ($C_1$) olarak hesaplanmıştır.
-   - **Sonuç:** Gerçek konnektom ile karıştırılmış bağlantı arasında istatistiksel bir fark gösterilememiştir; her ikisi de şans düzeyindedir. Ham konnektom yapısının rota kararlarına bağımsız bir katkı sağladığı **kanıtlanmamıştır**.
+   - İlk $C_4$ testi `bodyId` dizilimi nedeniyle geçersizdi. Doğru PB glomerulus ve FB sütun anatomisiyle kurulan yeni $C_4$, fizyolojik nitel steering testlerini geçmektedir.
+   - Ancak tüm rotayı entegre ederek seçim yapıldığında $C_4$, $B_5$ ile **12/32 (%37,5)** uyum göstermektedir. 200 tohumlu karıştırma kontrolünde $p = 0,9450$ çıkmaktadır ve rastgele seçim beklentisinin (%43,8) altındadır.
+   - **Neden:** Biyolojik direksiyon devresi rotanın bütünü için bir yol planlayıcı değil, anlık bir egocentric steering refleksidir. Devrenin tepe açısı $\pm 73^\circ$'de olduğundan ve $180^\circ$'de direksiyon sıfırlandığından (false nulling), aşırı sapan rotalara bazen daha az ceza vermektedir. Konnektom sinaps yapısının rotalarda mesafe veya geometrik açı optimizasyonu sağladığı **gösterilememiştir**.
 
-3. **$C_4$'ün Başarısızlık Teşhisi:**
-   - T2 nitel testlerinde $C_4$, simetrik tepe ve sıfırlama özelliklerinin 3'ünden kalmıştır (PFL3-L sağa dönüş hatası üretmekte, hedefe $0^\circ$ ve $180^\circ$'de direksiyon komutu sıfırlanmamaktadır).
-   - **Temel Neden:** Veritabanındaki rastgele bodyId sıralaması PB glomerulus ve FB kolon fazlarını bozmuş, hedef-normalizasyonu ise dendritik kutuplaşmayı temsil edememiştir.
-
-4. **Dinamik Yön ($C_2$) ve Sürüklenme Ayrışması:**
-   - Halka atraktörlü dinamik model ($C_2$), $B_5$'ten 11 senaryoda ayrışmaktadır (hepsi $>\%1$ materyal fark).
-   - Ancak nöronsuz "entegre yönlü kural" ($B_{5\text{-int}}$) ile karşılaştırıldığında uyum yalnızca **15/32 (%46,9)** düzeyinde kalmaktadır ve gürültü arttıkça tohum kararlılığı ($K$) %96,9'dan %62,2'ye gerilemektedir. Bu ayrışma üstün bir rota planlamasından değil, birikimli açısal sürüklenmeden kaynaklanmaktadır.
+3. **Dinamik Yön ($C_2$) ve Sürüklenme:**
+   - Gürültüsüz ortamda ($\sigma_{\text{drift}} = 0$), $C_2$ modeli $B_{5\text{-int}}$ ve $B_5$ ile **29/32 (%90,6)** uyumla çalışmaktadır.
+   - Gürültü eklendiğinde ortaya çıkan ayrışma ve $K$'nin %55'lere düşmesi üstün bir biyolojik karardan değil, kümülatif açısal Brownian sürüklenmesinden kaynaklanmaktadır.

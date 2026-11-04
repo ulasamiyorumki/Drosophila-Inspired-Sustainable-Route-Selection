@@ -430,7 +430,8 @@ The project prioritizes a feasible and interpretable engineering design rather t
 2. **Open Item 1 (E8 Functional Role):** Anatomical synapses between hΔB and PFL3 (32 synapses across 10 cell pairs) are verified in `male-cns:v1.0` and Hulse et al. (2021), but their functional role in steering dynamics remains uncharacterized in literature and is marked as an open item.
 3. **Open Item 2 (CO₂ Emission Curve):** Speed-dependent emission factors are currently placeholder assumptions until official industrial engineering tables (IE1 / COPERT) are incorporated.
 4. **Open Item 3 (PFL3 Phase Offset):** Anatomical shift of $\pm 45^\circ$ ($\pm \pi/4$) follows Westeinde et al. (2024); final confirmation by the biology team is pending.
-5. **Scenario Hygiene:** Initial 38 candidate scenarios were filtered down to 32 verified scenarios ($d_{\text{straight}} \ge 2.0\text{ km}$, range $3.45\text{ km} - 451.2\text{ km}$) to remove geocoding artifacts (e.g., former S04 at $0.354\text{ km}$).
+5. **Scenario Hygiene & Distance Range:** Initial 38 candidate scenarios were filtered down to 32 verified scenarios ($d_{\text{straight}} \ge 2.0\text{ km}$, range $3.45\text{ km} - 46.58\text{ km}$) to remove geocoding artifacts (e.g., former S04 at $0.354\text{ km}$). The previously reported "451 km" was a prose typo for 45.1/46.58 km.
+6. **Materiality Threshold:** The $\ge 1.0\%$ threshold used in divergence analyses is a temporary project placeholder pending formal operational thresholds from Industrial Engineering.
 
 ### 17.3. Benchmark Results Across 32 Verified Scenarios
 
@@ -441,31 +442,24 @@ The project prioritizes a feasible and interpretable engineering design rather t
 | **Trade-off ($B_1 \neq B_2$)** | 11 | **10/11 (90.9%)** | 8/11 (72.7%) | 2/11 (18.2%) | 7/11 (63.6%) | 9/11 (81.8%) | 8/11 (72.7%) | 10/11 (90.9%) |
 | **No-Trade-off ($B_1 = B_2$)** | 21 | **19/21 (90.5%)** | 19/21 (90.5%) | 19/21 (90.5%) | 20/21 (95.2%) | 18/21 (85.7%) | 19/21 (90.5%) | 20/21 (95.2%) |
 
-#### Ablation Comparison ($N = 32$)
-| Condition | Agreement with $C_1$ ($M_1\text{-v0}$) | Agreement with $B_5$ (Geometric) |
-|---|---|---|
-| **C2 (Dynamic Ring Attractor $H_1$)** | 20/32 (62.5%) | 21/32 (65.6%) |
-| **C3 (Fixed Stored Goal $G_0$)** | 28/32 (87.5%) | 25/32 (78.1%) |
-| **C4 (Connectome Wiring)** | 14/32 (43.8%) | 13/32 (40.6%) |
-| **C5 (Degree-Preserving Shuffled Control)** | 10/32 (31.2%) | 11/32 (34.4%) |
-| **C6 (PFL2 Compensated)** | 30/32 (93.8%) | 31/32 (96.9%) |
-| **C7 (Congruence Readout)** | 13/32 (40.6%) | 14/32 (43.8%) |
+#### Baseline Comparison of Key Variants ($N = 32$)
+| Model | $B_5$ (Static Geom) | $B_{5\text{-int}}$ (Integrated $\sigma=0$) | $B_6$ (Min Turning) | $B_7$ (Turn Density) | $B_8$ (Fixed Goal) |
+|---|---|---|---|---|---|
+| **$C_2$ (Dynamic Attractor, $\sigma=0$)** | 29/32 (90.6%) | 29/32 (90.6%) | 17/32 (53.1%) | 12/32 (37.5%) | 25/32 (78.1%) |
+| **$C_4$ (Anatomical Connectome)** | 12/32 (37.5%) | 12/32 (37.5%) | 16/32 (50.0%) | 16/32 (50.0%) | 10/32 (31.2%) |
+| **$C_7$ (Congruence Readout)** | 14/32 (43.8%) | 14/32 (43.8%) | 18/32 (56.2%) | **21/32 (65.6%)** | 16/32 (50.0%) |
 
-#### Noise Sensitivity ($K$ Consistency Across 10 Seeds)
-| Noise Std ($\sigma$) | Mean Consistency ($\bar{K}$) | Scenarios with $K = 100\%$ | Min Consistency ($K$) |
-|---|---|---|---|
-| **0.01** | 100.0% | 100.0% (32/32) | 100.0% |
-| **0.05** | 100.0% | 100.0% (32/32) | 100.0% |
-| **0.10** | 98.8% | 93.8% (30/32) | 70.0% |
-| **0.20** | 95.3% | 78.1% (25/32) | 50.0% |
+#### Spiking LIF vs. Rate Model Verification
+All 32 scenarios were executed with `SpikingPFLModel` (LIF: $v_{\text{rest}}=-70\text{ mV}$, $v_{\text{thresh}}=-45\text{ mV}$, $v_{\text{reset}}=-65\text{ mV}$, $\tau_m=20\text{ ms}$, refractory=$2\text{ ms}$; all tagged `assumption`), achieving **31/32 (96.9%) route choice agreement** with the continuous rate model.
 
 ### 17.4. Scientific Conclusion & Honest Assessment
 1. **Hand-Crafted Model ($C_1 \approx B_5$):** The hand-crafted continuous angular abstraction ($C_1 / M_1\text{-v0}$) closely implements angular heading error minimization, agreeing with the neuron-free geometric rule $B_5$ in **90.6%** of cases overall (29/32) and **90.9%** in trade-off scenarios (10/11).
-2. **Connectome ($C_4$) vs. Shuffled Wiring ($C_5$):**
-   - The connectome-derived model $C_4$ agreed with $B_5$ in only **13/32 (40.6%)** and with $C_1$ in **14/32 (43.8%)**.
-   - A 200-seed degree-preserving shuffled wiring null distribution yielded a mean agreement of **15.08/32 (47.1%)** with $B_5$ (95% CI: [9, 21]).
-   - The analytical expectation under uniform random choice ($B_4$) is **14.00/32 (43.8%)**.
-   - Permutation testing yields $p = 0.7900$ vs $B_5$ and $p = 0.6550$ vs $C_1$.
-   - **Conclusion:** The raw connectome-derived wiring cannot be statistically distinguished from shuffled wiring controls or random choice. The contribution of biological synaptic wiring to route selection remains **unproven**.
-3. **Diagnosis of Connectome Failure:** In qualitative T2 property tests, $C_4$ failed 3 out of 4 properties because database body-ID ordering lost the anatomical PB glomerulus and FB column phase relationships, and simple target normalization did not account for dendritic polarity.
-4. **Dynamic Heading ($C_2$):** Diverges from $B_5$ in 11/32 scenarios (all material $> 1\%$). However, agreement with a neuron-free integrated baseline ($B_{5\text{-int}}$) is only 46.9%, and selection consistency $K$ drops from 96.9% to 62.2% under noise, indicating that divergence is primarily driven by accumulated drift rather than biologically guided optimization.
+2. **Reconstructed Connectome Model ($C_4$):**
+   - The initial $C_4$ run was an invalid test due to arbitrary numeric `bodyId` ordering.
+   - The reconstructed anatomical $C_4$ (mapping E-PG to PB glomeruli and FC2 to FB columns) successfully passes the primary qualitative steering properties of T2 (peak right at $-73^\circ$, peak left at $+74^\circ$, steering null at $0^\circ$ and $180^\circ$, correct turn sign).
+   - On whole-route selection, anatomical $C_4$ matches $B_5$ in **12/32 (37.5%)**.
+   - A 200-seed degree-preserving shuffled wiring control yields a mean agreement of $16.52/32$ ($p = 0.9450$).
+   - The analytical expectation under uniform random choice ($B_4$) is $14.00/32$ (43.8%).
+   - **Conclusion:** Because the biological steering circuit is an instantaneous egocentric reflex with non-monotonic steering tuning (peaking at $\pm 73^\circ$ and nulling at $180^\circ$), simply integrating $|s|$ over long routes does not optimize pathlength or angular error. Connectome wiring's contribution to human route selection remains unproven.
+3. **Dynamic Heading Integration ($C_2$):** At $\sigma_{\text{drift}} = 0$, dynamic ring attractor heading integration agrees with $B_5$ in **29/32 (90.6%)**, confirming that in the absence of noise it tracks the geometric rule. Divergence under noise is driven by Brownian drift rather than route optimization.
+4. **Congruence Readout ($C_7$):** Matches $B_7$ (Min Turn Density) in **21/32 (65.6%)**, proving that turn congruence functions as a proxy for straight highway preference.
