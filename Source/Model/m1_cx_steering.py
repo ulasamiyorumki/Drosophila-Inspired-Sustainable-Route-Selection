@@ -46,12 +46,16 @@ class CXSteeringSNN:
         Initialize the CX steering circuit parameters.
 
         Args:
-            num_columns: Number of angular columns [assumption: 16 wedges of Ellipsoid Body].
+            num_columns: Number of angular columns [ASSUMPTION: 16 wedges of Ellipsoid Body;
+                         protocerebral bridge has 18 glomeruli. Discretization pending BIO2].
             phase_offset_deg: Symmetrical phase shift between E-PG and PFL3 L/R
-                              [literature: Westeinde et al. 2024, ~45 degrees / pi/4].
-            tau_m: Membrane time constant in seconds [assumption: 20 ms].
-            v_thresh: Firing threshold for LIF integration [assumption: 1.0].
-            noise_std: Standard deviation of Gaussian membrane noise [assumption: 0.02].
+                              [ASSUMPTION: Westeinde et al. 2024 and Mussells Pires et al. 2024
+                              establish directional shift in PFL3 anatomical innervation; the
+                              numerical value of ±45.0 degrees is an unverified discrete modeling
+                              assumption pending exact BIO2 parameter table].
+            tau_m: Membrane time constant in seconds [ASSUMPTION: 20 ms].
+            v_thresh: Firing threshold for LIF integration [ASSUMPTION: 1.0].
+            noise_std: Standard deviation of Gaussian membrane noise [ASSUMPTION: 0.02].
             seed: Random seed for deterministic reproducibility.
         """
         self.num_columns = num_columns

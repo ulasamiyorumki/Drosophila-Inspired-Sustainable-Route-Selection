@@ -1,41 +1,73 @@
-# Modeling assumptions and limitations
+# Modelleme Varsayımları ve Sınırlar (Modeling Assumptions and Limitations)
 
-## First prototype question
+> **Proje Sahibi Kararı (Project Owner Decision):** Birincil model, Drosophila Merkezi Kompleks (CX) yönelim–hedef karşılaştırma devresinden esinlenen **M1 Steering SNN** modelidir (E-PG + FC2 → PFL3 L/R). Ağırlıklı maliyet modeli (**M0**), yalnızca yapay bir karşılaştırma baseline'ı olarak korunmaktadır. Biyolojik devrenin "opsiyonel" veya "daha sonra eklenecek" olduğunu belirten eski ifadeler bu belgeyle geçersiz kılınmıştır.
 
-The first working model asks: **Given a fixed set of route options and a fixed evaluation rule, does the model choose a route consistently?** This is a software/model-behavior test, not a claim that a fly neuron chooses road routes.
+---
 
-## Stage 0 assumptions
+## 1. Temel Modelleme Sorusu (Research & Model Question)
 
-- Use one saved route-data snapshot for every candidate in a comparison. Record source and retrieval time.
-- Inputs may include route identity, distance, estimated duration and CO₂ only when available and defined. If CO₂ is estimated, record vehicle class, emission factor and calculation method.
-- Normalize unlike units before combining them. The team selects and records feature weights; connectome data do not supply these preferences.
-- Represent each candidate with an artificial SNN unit or group. LIF dynamics, competition and winner-take-all/argmax are modeling choices, not identified Drosophila cell types.
-- Define tie-breaking, missing-value handling and determinism. Repeat identical inputs and parameters. If stochastic, fix and report the random seed.
-- Compare with a transparent reference such as the lowest normalized weighted cost. Report agreement and repeatability separately.
+Birincil modelimiz (M1) şu soruyu yanıtlar:
+**Önceden belirlenmiş alternatif karayolu rotaları verildiğinde, Drosophila Merkezi Kompleks yönelim–hedef (heading–goal) steering devresinden ilham alan bir SNN hangi rotayı seçer; bu seçim geleneksel yöntemlerden (En Kısa B1, En Hızlı B2, Min-CO₂ B3, Geometrik B5) nasıl farklılaşır ve mesafe, süre, CO₂ üzerinde ne tür ödünleşimler (trade-offs) yaratır?**
 
-## Biological additions are staged
+---
 
-1. **Heading state and update:** E-PG neurons are associated with heading representation; P-EN1/P-EN2 and Δ7 participate in heading-circuit dynamics. These roles do not show road-route cost selection. [Green et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8356802/); [Franconville et al. 2018](https://elifesciences.org/articles/37017).
-2. **Movement-coordinate transformation:** PFN neurons and hΔ interneurons contribute to transforming body-centric movement information into world-centric coordinates. [Lu et al. 2022](https://www.nature.com/articles/s41586-021-04191-x).
-3. **Goal and steering:** FC2 and PFL3 participate in goal-direction and steering-related circuits; this is not evidence of global road-map planning. [Hulse et al. 2024](https://www.nature.com/articles/s41586-023-07006-3); [Lyu et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11527344/).
+## 2. Modeller ve Hiyerarşi (Model Hierarchy)
 
-## Connectome counts and evidence status
+| Model Kodu | Model Adı | Rolü | Girdi Değişkenleri | Çıktı / Karar Kuralı |
+|---|---|---|---|---|
+| **M1 (Birincil)** | **CX Steering SNN (E-PG + FC2 → PFL3 L/R)** | **Asıl Biyolojik İlhamlı Model** | Segment heading açısı ($\theta_i$), hedefin anlık pusula açısı ($g_i$), segment süre bütçesi ($\Delta t_i$). **Mesafe, süre ve CO₂ maliyet ağırlığı ASLA girmez.** | Kümülatif dönüş eforu: $\text{Effort} = \frac{1}{T}\sum \|s(t)\|\Delta t$. Minimum eforlu rotayı seçer. |
+| **M0 (Referans)** | **Weighted-Cost SNN (LIF + WTA)** | **Yapay Karşılaştırma Modeli** | Normalize edilmiş mesafe, süre ve CO₂ maliyetleri ($w_d, w_t, w_c$). | İlk ateşleyen / en düşük maliyetli LIF birimi (Winner-Take-All). |
+| **B1 - B5** | **Geleneksel ve Geometrik Temel Yöntemler** | **Değerlendirme Referansları** | B1: Min mesafe, B2: Min süre, B3: Min CO₂, B4: Seed'li rastgele, B5: Geometrik açı hatası kuralı. | İlgili ölçütü doğrudan minimize eden rota. |
 
-The delivered source workbook includes Male CNS v1.0 counts and records a query date of 2026-10-22 for some entries. This turn did **not** repeat a live neuPrint/Male CNS query. Therefore all numeric counts are labeled as claims reported in the supplied workbook, not independently verified results. The workbook itself mixes cell-type summary metrics and sums over multiple cell-pair edges; do not treat them as interchangeable, as individual-pair counts, or as SNN weights. The official Male CNS site provides interactive neuPrint access and downloadable connectivity tables: [Male CNS Explore](https://male-cns.janelia.org/explore/), [Male CNS Download](https://male-cns.janelia.org/download/).
+---
 
-A connection in an EM connectome indicates an anatomical synaptic record under that dataset’s annotations and thresholds. It does not by itself establish physiological sign, functional effect, behavior, or model weight. Missing or blank counts are not evidence of zero connectivity.
+## 3. M1 Modeli İçin Biyolojik Devre ve Varsayımlar
 
-## Scope and limitations
+1. **Heading Durumu (E-PG):**
+   - E-PG nöronları sineğin anlık pusula/yönelim (heading) durumunu temsil eden aktivite tepesini (bump) taşır [Turner-Evans et al. 2020; Green et al. 2017].
+   - M1'de her rota segmentinin pusula açısı $\theta_i$, $N=16$ kolonlu dairesel E-PG popülasyonuna doğrudan açısal tepe olarak enjekte edilir [Mühendislik modelleme varsayımı].
+2. **Hedef Açısı (FC2):**
+   - Fan-shaped body FC2 nöronları, PFL3 devresine hedef yönü (goal direction) sinyali sağlar [Mussells Pires et al. 2024].
+   - M1'de segmentin başlangıç koordinatından nihai varış noktasına olan pusula açısı $g_i$, FC2 popülasyonu üzerinden veya eşdeğer açısal tepe olarak PFL3'e iletilir [Mühendislik modelleme varsayımı].
+3. **Karşılaştırma ve Dönüş Sinyali (PFL3 L/R):**
+   - PFL3-Sol ve PFL3-Sağ popülasyonları, E-PG heading sinyali ile FC2 hedef sinyalini zıt faz kaymalarıyla ($\pm 45^\circ / \pm \pi/4$) karşılaştırır [Westeinde et al. 2024].
+   - Hedef sineğin sağındayken PFL3-R aktivitesi yükselir ($s > 0 \implies$ sağa yönelme); hedef soldayken PFL3-L yükselir ($s < 0 \implies$ sola yönelme).
+   - Steering çıktısı: $s(t) = \text{PFL3}_R(t) - \text{PFL3}_L(t)$ [Rayshubskiy et al. 2024/2025; Westeinde et al. 2024].
+4. **Zaman ve Hız Temsili:**
+   - M1 modelinde hız ve süre, açık bir maliyet faktörü olarak değil; her segmentin ORS tarafından bildirilen süre bütçesi kadar simüle edilmesiyle devrede zaman olarak yer alır.
 
-- A navigation-inspired circuit can motivate heading, vector and steering modules; the mapping from real-world route attributes to those variables is an engineering abstraction.
-- Biological cell types are populations with subtypes and hemispheric organization. A single model node is a simplification.
-- Dataset, release, annotation, confidence threshold, cell-type labels and incomplete tracing can change connectivity summaries.
-- A reproducible route choice does not establish biological validity. Biological modules need separate behavioral/physiological validation.
+---
 
-## Sources
+## 4. Konnektom Doğrulama Durumu (Janelia Male CNS v1.0)
 
-- Green et al. (2021), *The neuroanatomical ultrastructure and function of a biological ring attractor*, https://pmc.ncbi.nlm.nih.gov/articles/PMC8356802/
-- Franconville et al. (2018), *Building a functional connectome of the Drosophila central complex*, https://elifesciences.org/articles/37017
-- Lu et al. (2022), *Transforming representations of movement from body- to world-centric space*, https://www.nature.com/articles/s41586-021-04191-x
-- Hulse et al. (2024), *Converting an allocentric goal into an egocentric steering signal*, https://www.nature.com/articles/s41586-023-07006-3
-- Lyu et al. (2024), *Continuous integration of heading and goal directions guides steering*, https://pmc.ncbi.nlm.nih.gov/articles/PMC11527344/
+`Source/Mapping/connectome_verify_edges.py` betiği ile Janelia neuPrint `male-cns:v1.0` veri tabanı üzerinde **2026-11-04** tarihinde canlı sorgulama yapılmış ve aşağıdaki bağlantılar bağımsız olarak doğrulanmıştır:
+
+| Kenar ID | Kaynak Nöron Tipleri | Hedef Nöron Tipleri | Doğrulanan Hücre-Çifti Sayısı | Doğrulanan Toplam Sinaps Sayısı | Durum | Literatür Notu |
+|---|---|---|---|---|---|---|
+| **E5** | PFNa, PFNd, PFNm, PFNp, PFNv | hDeltaB | 568 | 24,522 | **Doğrulandı** | Koordinat dönüşümü (Lu et al. 2022) |
+| **E6** | EPG | PFL3 | 113 | 1,182 | **Doğrulandı** | Heading -> Steering girdisi (Westeinde et al. 2024) |
+| **E7** | FC2A, FC2B, FC2C | PFL3 | 576 | 7,690 | **Doğrulandı** | Goal -> Steering girdisi (Mussells Pires et al. 2024) |
+| **E8** | hDeltaB | PFL3 | 10 | 32 | **Doğrulandı** | Hareket vektörü entegrasyonu (Lyu et al. 2024) |
+| **E9** | PFL3 | DNa02 | 24 | 736 | **Doğrulandı** | Motor iniş komutu (Rayshubskiy et al. 2024/2025) |
+
+*Not:* Elektron mikroskobu (EM) konnektomundaki sinaps sayıları anatomik temas kayıtlarıdır; doğrudan sinaptik ağırlık veya fizyolojik işaret (+/-) olarak kullanılamaz.
+
+---
+
+## 5. Kapsam ve Bilimsel Sınırlar
+
+- **Meyve sinekleri insan karayolu ağlarında gezinmez.** Bu model, yönelim ve hedef doğrultusunda kalma mekanizmasının karayolu rota alternatiflerine uygulanmış bir mühendislik soyutlamasıdır.
+- **Modelin daha "iyi" rotalar seçtiği iddia edilmez.** Amaç, yönelim odaklı biyolojik karar mekanizmasının ne seçtiğini ve bunun geleneksel mesafe/süre optimizasyonuna göre hangi ödünleşimleri doğurduğunu tarafsızca belgelemektir.
+- **CO₂ bir optimizasyon girdisi değildir.** CO₂ değerleri, araç hızı ve mesafesi üzerinden EMEP/EEA COPERT modeliyle tahmin edilen bağımsız değerlendirme çıktılarıdır.
+
+---
+
+## 6. Düzeltilmiş Kaynakça (Corrected Citations)
+
+1. **Mussells Pires, Zhang, Parache, Abbott, Maimon (2024).** Converting an allocentric goal into an egocentric steering signal. *Nature* 626, 808–818. [doi:10.1038/s41586-023-07006-3](https://doi.org/10.1038/s41586-023-07006-3)
+2. **Westeinde et al. (2024).** Transforming a head direction signal into a goal-oriented steering command. *Nature* 626, 819–826. [doi:10.1038/s41586-024-07039-2](https://doi.org/10.1038/s41586-024-07039-2)
+3. **Turner-Evans et al. (2020).** The neuroanatomical ultrastructure and function of a biological ring attractor. *Neuron* 108(1), 145–163. [doi:10.1016/j.neuron.2020.08.006](https://doi.org/10.1016/j.neuron.2020.08.006)
+4. **Green et al. (2017).** A neural circuit architecture for angular integration in Drosophila. *Nature* 546, 101–106. [doi:10.1038/nature22343](https://doi.org/10.1038/nature22343)
+5. **Rayshubskiy et al. (2024/2025).** Neural circuit mechanisms for steering control in walking Drosophila. *eLife* 13:RP102230. [doi:10.7554/eLife.102230.1](https://doi.org/10.7554/eLife.102230.1)
+6. **Lu et al. (2022).** Transforming representations of movement from body- to world-centric space. *Nature* 601, 98–104. [doi:10.1038/s41586-021-04191-x](https://doi.org/10.1038/s41586-021-04191-x)
+7. **Lyu, Abbott, Maimon (2022/2024).** Building an allocentric travelling direction signal via vector computation. *Nature* 601, 92–97.

@@ -1,0 +1,1163 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [
+    32.845693,
+    39.908859,
+    32.856504,
+    39.922423
+  ],
+  "features": [
+    {
+      "bbox": [
+        32.845693,
+        39.913525,
+        32.85436,
+        39.921588
+      ],
+      "type": "Feature",
+      "properties": {
+        "segments": [
+          {
+            "distance": 2.787,
+            "duration": 278.9,
+            "steps": [
+              {
+                "distance": 0.123,
+                "duration": 14.8,
+                "type": 11,
+                "instruction": "Head southwest on Menekşe 2 Caddesi",
+                "name": "Menekşe 2 Caddesi",
+                "way_points": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "distance": 0.253,
+                "duration": 20.2,
+                "type": 1,
+                "instruction": "Turn right onto Kumrular Caddesi",
+                "name": "Kumrular Caddesi",
+                "way_points": [
+                  2,
+                  6
+                ]
+              },
+              {
+                "distance": 0.419,
+                "duration": 42.9,
+                "type": 0,
+                "instruction": "Turn left onto Necatibey Caddesi",
+                "name": "Necatibey Caddesi",
+                "way_points": [
+                  6,
+                  14
+                ]
+              },
+              {
+                "distance": 0.067,
+                "duration": 10.6,
+                "type": 6,
+                "instruction": "Continue straight onto Necatibey Caddesi",
+                "name": "Necatibey Caddesi",
+                "way_points": [
+                  14,
+                  16
+                ]
+              },
+              {
+                "distance": 0.409,
+                "duration": 32.7,
+                "type": 1,
+                "instruction": "Turn right onto Yahya Galip Caddesi",
+                "name": "Yahya Galip Caddesi",
+                "way_points": [
+                  16,
+                  20
+                ]
+              },
+              {
+                "distance": 0.045,
+                "duration": 3.6,
+                "type": 13,
+                "instruction": "Keep right onto Yahya Galip Caddesi",
+                "name": "Yahya Galip Caddesi",
+                "way_points": [
+                  20,
+                  23
+                ]
+              },
+              {
+                "distance": 0.297,
+                "duration": 29.5,
+                "type": 5,
+                "instruction": "Turn slight right onto Millî Müdafaa Caddesi",
+                "name": "Millî Müdafaa Caddesi",
+                "way_points": [
+                  23,
+                  26
+                ]
+              },
+              {
+                "distance": 0.008,
+                "duration": 1.5,
+                "type": 1,
+                "instruction": "Turn right",
+                "name": "-",
+                "way_points": [
+                  26,
+                  27
+                ]
+              },
+              {
+                "distance": 0.034,
+                "duration": 6.2,
+                "type": 0,
+                "instruction": "Turn left",
+                "name": "-",
+                "way_points": [
+                  27,
+                  31
+                ]
+              },
+              {
+                "distance": 0.024,
+                "duration": 5.7,
+                "type": 4,
+                "instruction": "Turn slight left",
+                "name": "-",
+                "way_points": [
+                  31,
+                  32
+                ]
+              },
+              {
+                "distance": 0.049,
+                "duration": 8.8,
+                "type": 4,
+                "instruction": "Turn slight left onto İsmet İnönü Bulvarı",
+                "name": "İsmet İnönü Bulvarı",
+                "way_points": [
+                  32,
+                  33
+                ]
+              },
+              {
+                "distance": 0.299,
+                "duration": 35.3,
+                "type": 6,
+                "instruction": "Continue straight onto İsmet İnönü Bulvarı",
+                "name": "İsmet İnönü Bulvarı",
+                "way_points": [
+                  33,
+                  37
+                ]
+              },
+              {
+                "distance": 0.76,
+                "duration": 67.0,
+                "type": 12,
+                "instruction": "Keep left",
+                "name": "-",
+                "way_points": [
+                  37,
+                  50
+                ]
+              },
+              {
+                "distance": 0.0,
+                "duration": 0.0,
+                "type": 10,
+                "instruction": "Arrive at your destination, on the right",
+                "name": "-",
+                "way_points": [
+                  50,
+                  50
+                ]
+              }
+            ]
+          }
+        ],
+        "way_points": [
+          0,
+          50
+        ],
+        "summary": {
+          "distance": 2.787,
+          "duration": 278.9
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.850444,
+            39.921343
+          ],
+          [
+            32.850327,
+            39.921229
+          ],
+          [
+            32.849711,
+            39.920388
+          ],
+          [
+            32.848989,
+            39.920726
+          ],
+          [
+            32.848852,
+            39.920791
+          ],
+          [
+            32.848056,
+            39.921177
+          ],
+          [
+            32.84719,
+            39.921588
+          ],
+          [
+            32.846933,
+            39.92121
+          ],
+          [
+            32.846723,
+            39.920836
+          ],
+          [
+            32.84643,
+            39.920218
+          ],
+          [
+            32.846056,
+            39.919135
+          ],
+          [
+            32.846008,
+            39.918976
+          ],
+          [
+            32.845898,
+            39.918598
+          ],
+          [
+            32.845822,
+            39.918462
+          ],
+          [
+            32.845693,
+            39.918019
+          ],
+          [
+            32.845799,
+            39.917998
+          ],
+          [
+            32.845927,
+            39.91851
+          ],
+          [
+            32.84688,
+            39.918261
+          ],
+          [
+            32.848486,
+            39.91773
+          ],
+          [
+            32.849423,
+            39.917423
+          ],
+          [
+            32.850365,
+            39.917116
+          ],
+          [
+            32.850598,
+            39.916975
+          ],
+          [
+            32.850676,
+            39.916902
+          ],
+          [
+            32.850713,
+            39.916826
+          ],
+          [
+            32.850424,
+            39.916323
+          ],
+          [
+            32.849787,
+            39.915107
+          ],
+          [
+            32.849257,
+            39.914407
+          ],
+          [
+            32.84916,
+            39.91442
+          ],
+          [
+            32.849106,
+            39.914376
+          ],
+          [
+            32.849063,
+            39.914277
+          ],
+          [
+            32.849086,
+            39.91419
+          ],
+          [
+            32.849126,
+            39.914143
+          ],
+          [
+            32.849386,
+            39.914072
+          ],
+          [
+            32.849956,
+            39.914016
+          ],
+          [
+            32.850257,
+            39.914004
+          ],
+          [
+            32.851912,
+            39.913761
+          ],
+          [
+            32.852343,
+            39.913714
+          ],
+          [
+            32.853401,
+            39.913525
+          ],
+          [
+            32.85374,
+            39.913531
+          ],
+          [
+            32.853839,
+            39.913546
+          ],
+          [
+            32.853995,
+            39.913598
+          ],
+          [
+            32.854171,
+            39.913719
+          ],
+          [
+            32.854236,
+            39.913795
+          ],
+          [
+            32.854312,
+            39.913937
+          ],
+          [
+            32.854344,
+            39.914048
+          ],
+          [
+            32.85436,
+            39.914244
+          ],
+          [
+            32.854314,
+            39.91542
+          ],
+          [
+            32.85434,
+            39.915688
+          ],
+          [
+            32.854279,
+            39.917549
+          ],
+          [
+            32.85425,
+            39.919227
+          ],
+          [
+            32.854223,
+            39.919869
+          ]
+        ]
+      }
+    },
+    {
+      "bbox": [
+        32.848852,
+        39.908859,
+        32.856504,
+        39.922423
+      ],
+      "type": "Feature",
+      "properties": {
+        "segments": [
+          {
+            "distance": 3.414,
+            "duration": 282.3,
+            "steps": [
+              {
+                "distance": 0.123,
+                "duration": 14.8,
+                "type": 11,
+                "instruction": "Head southwest on Menekşe 2 Caddesi",
+                "name": "Menekşe 2 Caddesi",
+                "way_points": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "distance": 0.086,
+                "duration": 6.9,
+                "type": 1,
+                "instruction": "Turn right onto Kumrular Caddesi",
+                "name": "Kumrular Caddesi",
+                "way_points": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "distance": 0.232,
+                "duration": 27.9,
+                "type": 1,
+                "instruction": "Turn right onto Sümer 2. Caddesi",
+                "name": "Sümer 2. Caddesi",
+                "way_points": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "distance": 0.353,
+                "duration": 27.0,
+                "type": 1,
+                "instruction": "Turn right onto Gazi Mustafa Kemal Bulvarı",
+                "name": "Gazi Mustafa Kemal Bulvarı",
+                "way_points": [
+                  6,
+                  13
+                ]
+              },
+              {
+                "distance": 1.188,
+                "duration": 92.6,
+                "type": 1,
+                "instruction": "Turn right onto Atatürk Bulvarı",
+                "name": "Atatürk Bulvarı",
+                "way_points": [
+                  13,
+                  25
+                ]
+              },
+              {
+                "distance": 0.156,
+                "duration": 12.5,
+                "type": 13,
+                "instruction": "Keep right onto Atatürk Bulvarı",
+                "name": "Atatürk Bulvarı",
+                "way_points": [
+                  25,
+                  28
+                ]
+              },
+              {
+                "distance": 1.276,
+                "duration": 100.6,
+                "type": 0,
+                "instruction": "Turn left",
+                "name": "-",
+                "way_points": [
+                  28,
+                  52
+                ]
+              },
+              {
+                "distance": 0.0,
+                "duration": 0.0,
+                "type": 10,
+                "instruction": "Arrive at your destination, on the right",
+                "name": "-",
+                "way_points": [
+                  52,
+                  52
+                ]
+              }
+            ]
+          }
+        ],
+        "way_points": [
+          0,
+          52
+        ],
+        "summary": {
+          "distance": 3.414,
+          "duration": 282.3
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.850444,
+            39.921343
+          ],
+          [
+            32.850327,
+            39.921229
+          ],
+          [
+            32.849711,
+            39.920388
+          ],
+          [
+            32.848989,
+            39.920726
+          ],
+          [
+            32.848852,
+            39.920791
+          ],
+          [
+            32.849973,
+            39.922004
+          ],
+          [
+            32.850539,
+            39.922423
+          ],
+          [
+            32.851093,
+            39.921979
+          ],
+          [
+            32.851675,
+            39.92153
+          ],
+          [
+            32.85187,
+            39.9214
+          ],
+          [
+            32.852062,
+            39.921295
+          ],
+          [
+            32.852488,
+            39.921099
+          ],
+          [
+            32.853203,
+            39.920846
+          ],
+          [
+            32.85391,
+            39.920694
+          ],
+          [
+            32.854017,
+            39.919617
+          ],
+          [
+            32.854153,
+            39.915688
+          ],
+          [
+            32.85412,
+            39.915559
+          ],
+          [
+            32.854112,
+            39.91543
+          ],
+          [
+            32.854158,
+            39.914322
+          ],
+          [
+            32.854181,
+            39.914005
+          ],
+          [
+            32.854371,
+            39.912732
+          ],
+          [
+            32.85457,
+            39.912257
+          ],
+          [
+            32.854679,
+            39.912029
+          ],
+          [
+            32.854886,
+            39.911585
+          ],
+          [
+            32.855468,
+            39.910585
+          ],
+          [
+            32.855671,
+            39.910224
+          ],
+          [
+            32.855708,
+            39.91002
+          ],
+          [
+            32.855757,
+            39.909894
+          ],
+          [
+            32.856246,
+            39.908895
+          ],
+          [
+            32.856357,
+            39.908859
+          ],
+          [
+            32.856417,
+            39.908864
+          ],
+          [
+            32.856482,
+            39.908904
+          ],
+          [
+            32.856504,
+            39.908974
+          ],
+          [
+            32.855943,
+            39.910103
+          ],
+          [
+            32.855763,
+            39.91033
+          ],
+          [
+            32.855527,
+            39.910755
+          ],
+          [
+            32.855511,
+            39.910782
+          ],
+          [
+            32.855432,
+            39.910913
+          ],
+          [
+            32.855369,
+            39.911086
+          ],
+          [
+            32.855165,
+            39.911512
+          ],
+          [
+            32.854772,
+            39.912319
+          ],
+          [
+            32.854693,
+            39.912478
+          ],
+          [
+            32.854545,
+            39.912814
+          ],
+          [
+            32.854454,
+            39.91319
+          ],
+          [
+            32.854394,
+            39.913471
+          ],
+          [
+            32.854408,
+            39.913803
+          ],
+          [
+            32.854438,
+            39.914149
+          ],
+          [
+            32.85442,
+            39.914881
+          ],
+          [
+            32.854391,
+            39.915427
+          ],
+          [
+            32.85434,
+            39.915688
+          ],
+          [
+            32.854279,
+            39.917549
+          ],
+          [
+            32.85425,
+            39.919227
+          ],
+          [
+            32.854223,
+            39.919869
+          ]
+        ]
+      }
+    },
+    {
+      "bbox": [
+        32.848852,
+        39.908859,
+        32.856504,
+        39.922423
+      ],
+      "type": "Feature",
+      "properties": {
+        "segments": [
+          {
+            "distance": 3.473,
+            "duration": 305.5,
+            "steps": [
+              {
+                "distance": 0.123,
+                "duration": 14.8,
+                "type": 11,
+                "instruction": "Head southwest on Menekşe 2 Caddesi",
+                "name": "Menekşe 2 Caddesi",
+                "way_points": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "distance": 0.086,
+                "duration": 6.9,
+                "type": 1,
+                "instruction": "Turn right onto Kumrular Caddesi",
+                "name": "Kumrular Caddesi",
+                "way_points": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "distance": 0.232,
+                "duration": 27.9,
+                "type": 1,
+                "instruction": "Turn right onto Sümer 2. Caddesi",
+                "name": "Sümer 2. Caddesi",
+                "way_points": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "distance": 0.353,
+                "duration": 27.0,
+                "type": 1,
+                "instruction": "Turn right onto Gazi Mustafa Kemal Bulvarı",
+                "name": "Gazi Mustafa Kemal Bulvarı",
+                "way_points": [
+                  6,
+                  13
+                ]
+              },
+              {
+                "distance": 1.246,
+                "duration": 115.9,
+                "type": 1,
+                "instruction": "Turn right onto Atatürk Bulvarı",
+                "name": "Atatürk Bulvarı",
+                "way_points": [
+                  13,
+                  36
+                ]
+              },
+              {
+                "distance": 0.156,
+                "duration": 12.5,
+                "type": 13,
+                "instruction": "Keep right onto Atatürk Bulvarı",
+                "name": "Atatürk Bulvarı",
+                "way_points": [
+                  36,
+                  39
+                ]
+              },
+              {
+                "distance": 1.276,
+                "duration": 100.6,
+                "type": 0,
+                "instruction": "Turn left",
+                "name": "-",
+                "way_points": [
+                  39,
+                  63
+                ]
+              },
+              {
+                "distance": 0.0,
+                "duration": 0.0,
+                "type": 10,
+                "instruction": "Arrive at your destination, on the right",
+                "name": "-",
+                "way_points": [
+                  63,
+                  63
+                ]
+              }
+            ]
+          }
+        ],
+        "way_points": [
+          0,
+          63
+        ],
+        "summary": {
+          "distance": 3.473,
+          "duration": 305.5
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.850444,
+            39.921343
+          ],
+          [
+            32.850327,
+            39.921229
+          ],
+          [
+            32.849711,
+            39.920388
+          ],
+          [
+            32.848989,
+            39.920726
+          ],
+          [
+            32.848852,
+            39.920791
+          ],
+          [
+            32.849973,
+            39.922004
+          ],
+          [
+            32.850539,
+            39.922423
+          ],
+          [
+            32.851093,
+            39.921979
+          ],
+          [
+            32.851675,
+            39.92153
+          ],
+          [
+            32.85187,
+            39.9214
+          ],
+          [
+            32.852062,
+            39.921295
+          ],
+          [
+            32.852488,
+            39.921099
+          ],
+          [
+            32.853203,
+            39.920846
+          ],
+          [
+            32.85391,
+            39.920694
+          ],
+          [
+            32.854017,
+            39.919617
+          ],
+          [
+            32.854153,
+            39.915688
+          ],
+          [
+            32.85412,
+            39.915559
+          ],
+          [
+            32.854112,
+            39.91543
+          ],
+          [
+            32.854158,
+            39.914322
+          ],
+          [
+            32.854181,
+            39.914005
+          ],
+          [
+            32.854371,
+            39.912732
+          ],
+          [
+            32.85457,
+            39.912257
+          ],
+          [
+            32.854679,
+            39.912029
+          ],
+          [
+            32.854593,
+            39.912023
+          ],
+          [
+            32.854503,
+            39.911998
+          ],
+          [
+            32.854423,
+            39.911952
+          ],
+          [
+            32.85434,
+            39.911842
+          ],
+          [
+            32.854328,
+            39.911768
+          ],
+          [
+            32.854349,
+            39.911684
+          ],
+          [
+            32.854378,
+            39.911638
+          ],
+          [
+            32.854469,
+            39.911564
+          ],
+          [
+            32.854617,
+            39.91152
+          ],
+          [
+            32.854707,
+            39.91152
+          ],
+          [
+            32.854812,
+            39.911545
+          ],
+          [
+            32.854886,
+            39.911585
+          ],
+          [
+            32.855468,
+            39.910585
+          ],
+          [
+            32.855671,
+            39.910224
+          ],
+          [
+            32.855708,
+            39.91002
+          ],
+          [
+            32.855757,
+            39.909894
+          ],
+          [
+            32.856246,
+            39.908895
+          ],
+          [
+            32.856357,
+            39.908859
+          ],
+          [
+            32.856417,
+            39.908864
+          ],
+          [
+            32.856482,
+            39.908904
+          ],
+          [
+            32.856504,
+            39.908974
+          ],
+          [
+            32.855943,
+            39.910103
+          ],
+          [
+            32.855763,
+            39.91033
+          ],
+          [
+            32.855527,
+            39.910755
+          ],
+          [
+            32.855511,
+            39.910782
+          ],
+          [
+            32.855432,
+            39.910913
+          ],
+          [
+            32.855369,
+            39.911086
+          ],
+          [
+            32.855165,
+            39.911512
+          ],
+          [
+            32.854772,
+            39.912319
+          ],
+          [
+            32.854693,
+            39.912478
+          ],
+          [
+            32.854545,
+            39.912814
+          ],
+          [
+            32.854454,
+            39.91319
+          ],
+          [
+            32.854394,
+            39.913471
+          ],
+          [
+            32.854408,
+            39.913803
+          ],
+          [
+            32.854438,
+            39.914149
+          ],
+          [
+            32.85442,
+            39.914881
+          ],
+          [
+            32.854391,
+            39.915427
+          ],
+          [
+            32.85434,
+            39.915688
+          ],
+          [
+            32.854279,
+            39.917549
+          ],
+          [
+            32.85425,
+            39.919227
+          ],
+          [
+            32.854223,
+            39.919869
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "attribution": "openrouteservice.org | OpenStreetMap contributors",
+    "service": "routing",
+    "timestamp": 1793782243331,
+    "query": {
+      "coordinates": [
+        [
+          32.85055,
+          39.92128
+        ],
+        [
+          32.85427,
+          39.91987
+        ]
+      ],
+      "profile": "driving-car",
+      "profileName": "driving-car",
+      "format": "geojson",
+      "units": "km",
+      "language": "en",
+      "geometry": true,
+      "instructions": true,
+      "alternative_routes": {
+        "target_count": 3,
+        "weight_factor": 1.4,
+        "share_factor": 0.6
+      }
+    },
+    "engine": {
+      "version": "9.10.0",
+      "build_date": "2026-08-13T11:53:14Z",
+      "graph_date": "2026-09-21T10:31:27Z",
+      "osm_date": "2026-09-13T23:59:59Z"
+    }
+  },
+  "_metadata": {
+    "retrieved_at": "2026-11-04T08:50:42.865030+00:00",
+    "profile": "driving-car",
+    "coordinates": [
+      [
+        32.85055,
+        39.92128
+      ],
+      [
+        32.85427,
+        39.91987
+      ]
+    ],
+    "alternative_routes_requested": {
+      "target_count": 3,
+      "weight_factor": 1.4,
+      "share_factor": 0.6
+    }
+  }
+}

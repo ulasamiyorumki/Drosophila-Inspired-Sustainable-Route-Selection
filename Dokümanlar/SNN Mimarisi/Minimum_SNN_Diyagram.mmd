@@ -1,24 +1,55 @@
-flowchart LR
-  subgraph DATA["Çağrı anındaki rota verisi"]
-    ORS["OpenRouteService / rota adayları"] --> SNAP["Tek veri anlık görüntüsü<br/>rota ID · mesafe · süre · CO₂*"]
-  end
-  SNAP --> ENC["Özellik kodlama ve normalizasyon<br/>ağırlıklar model parametresi"]
-  ENC --> CAND["Rota başına aday LIF birimleri<br/>(sanal popülasyon)"]
-  CAND --> WTA["Rekabet / winner-take-all<br/>(model varsayımı)"]
-  WTA --> SELECT["Seçilen rota ID"]
-  SELECT --> ANALYSIS["Terminal / dashboard<br/>seçilen kaydın metriklerini göster"]
+flowchart TD
+  %% M1 CX Steering SNN (Primary Model Architecture)
+  %% Redrawn to reflect Project Owner Decision: M1 is primary, biological steering circuit is core.
 
-  subgraph HEADING["Opsiyonel: biyolojik heading-state alt devresi"]
-    EP["E-PG<br/>heading aktivite tepesi"] --> P1["P-EN1<br/>dönüşe göre bump güncelleme"]
-    P1 -. "male-cns:v1.0: PEN_a → EPG özeti var" .-> EP
-    EP -. "male-cns:v1.0: EPG → Delta7 özeti var" .-> D7["Δ7<br/>inhibitory network contribution"]
-    D7 -. "Delta7 → PEN_b summary observed" .-> P2["P-EN2 / PEN_b"]
-    P2 -. "optional model feedback; not route choice" .-> EP
+  subgraph INPUT["1. ORS Rota Adayları ve Segment Ayrıştırma"]
+    ORS["OpenRouteService / Rota Adayları"] --> SEG["Segment Poligonu & Adımlar<br/>(way_points hizalaması)"]
+    SEG --> THETA["Segment Pusula Açısı: θᵢ<br/>(Heading)"]
+    SEG --> GOAL["Hedef Açısı: gᵢ<br/>(Destination Bearing)"]
+    SEG --> TIME["Segment Süre Bütçesi: Δtᵢ<br/>(Zaman boyutu)"]
   end
-  SELECT -. "destination bearing, if modeled" .-> EP
 
-  classDef bio fill:#e8f2ff,stroke:#366a9b,color:#142b42;
-  classDef hyp fill:#fff3d6,stroke:#b78000,color:#392900;
-  class EP,P1,P2,D7 bio;
-  class ENC,CAND,WTA hyp;
-  %% CO2 is provider-supplied only if present in the selected ORS response; otherwise calculate and label it as an estimate.
+  subgraph M1["2. Birincil Model (M1): Drosophila CX Steering SNN"]
+    THETA --> EPG["E-PG Popülasyonu<br/>(Mevcut Yönelim / Heading Bump)"]
+    GOAL --> FC2["FC2 Popülasyonu<br/>(Hedef Yönü / Goal Direction)"]
+
+    EPG -->|"Faz kayması: +Δφ (+45°)"| PFL3R["PFL3-Sağ (PFL3-R)<br/>Sağa dönüş komut sürücüsü"]
+    FC2 --> PFL3R
+
+    EPG -->|"Faz kayması: -Δφ (-45°)"| PFL3L["PFL3-Sol (PFL3-L)<br/>Sola dönüş komut sürücüsü"]
+    FC2 --> PFL3L
+
+    PFL3R --> DIFF["Fark Sinyali (Steering Command):<br/>s(t) = PFL3_R(t) - PFL3_L(t)"]
+    PFL3L --> DIFF
+
+    DIFF --> EFFORT["Segment Dönüş Eforu:<br/>|s(t)| × Δtᵢ"]
+  end
+
+  subgraph READOUT["3. Karar Okuma (Readout & Selection)"]
+    EFFORT --> SUM["Kümülatif Rota Eforu:<br/>Effort(Rota) = (1/T) ∑ |s(t)| Δtᵢ"]
+    SUM --> SELECT["Minimum Eforlu Rotanın Seçimi<br/>(argmax / min-effort)"]
+  end
+
+  subgraph EVAL["4. Bağımsız Değerlendirme (Evaluation Baselines)"]
+    SELECT --> COMP["Karşılaştırma & Metrik Analizi"]
+    B1["B1: En Kısa Yol (Mesafe)"] -.-> COMP
+    B2["B2: En Hızlı Yol (Süre)"] -.-> COMP
+    B3["B3: En Düşük CO₂ (Hıza Bağlı)"] -.-> COMP
+    B5["B5: Geometrik Açı Kuralı (Nöronsuz)"] -.-> COMP
+    M0["M0: Ağırlıklı Maliyet SNN (LIF/WTA)"] -.-> COMP
+  end
+
+  subgraph DYNAMICS["Destekleyici Devre Dinamikleri (Referans)"]
+    EPG -. "PB: E-PG → P-EN" .-> PEN["P-EN (Açısal Hız Güncelleme)"]
+    PEN -. "EB: P-EN → E-PG" .-> EPG
+    EPG -. "PB: E-PG → Δ7" .-> D7["Δ7 (Inhibitör Şekillendirme)"]
+    D7 -. "Δ7 → P-EN" .-> PEN
+  end
+
+  classDef primary fill:#e8f2ff,stroke:#1b365d,stroke-width:2px,color:#0f2942;
+  classDef baseline fill:#fff3d6,stroke:#b78000,color:#392900;
+  classDef support fill:#f0f4f8,stroke:#94a3b8,stroke-dasharray: 5 5,color:#475569;
+
+  class EPG,FC2,PFL3R,PFL3L,DIFF,EFFORT,SUM,SELECT primary;
+  class B1,B2,B3,B5,M0 baseline;
+  class PEN,D7 support;

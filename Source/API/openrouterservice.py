@@ -64,21 +64,22 @@ class OpenRouteServiceClient:
         "phev_combined_wltp": 0.0396,          # PHEV combined WLTP (39.6 g/km)
     }
 
-    # Speed-dependent emission curve lookup bins (EMEP/EEA - COPERT European emission model)
-    # [Literature / Engineering model: EMEP/EEA emission guidebook, Passenger cars]
-    # Represents typical speed-dependent U-curve: high emissions in stop-and-go (<20 km/h),
-    # optimal efficiency at 50-80 km/h, increasing again at highway speeds (>100 km/h).
-    # Values given as relative multiplier to base emission factor.
+    # Speed-dependent emission curve lookup bins
+    # [STATUS: ASSUMPTION / PLACEHOLDER - Pending IE1 formal table from Industrial Engineering]
+    # WARNING: These specific multipliers are a synthetic modeling assumption representing
+    # a qualitative U-curve (high at low stop-and-go speed, lower at steady 50-80 km/h,
+    # higher at >100 km/h). They are NOT yet verified against an official COPERT 5 or
+    # EMEP/EEA dataset extract. Must be replaced once IE1 delivers the certified curve table.
     SPEED_EMISSION_MULTIPLIERS = [
-        (10, 1.70),   # 0 - 10 km/h: congested urban / idling
-        (20, 1.35),   # 10 - 20 km/h: dense urban traffic
-        (35, 1.10),   # 20 - 35 km/h: urban free flow
-        (50, 0.90),   # 35 - 50 km/h: arterial road
-        (70, 0.82),   # 50 - 70 km/h: rural / bypass optimum
-        (90, 0.88),   # 70 - 90 km/h: standard highway
-        (110, 1.05),  # 90 - 110 km/h: motorway
-        (130, 1.28),  # 110 - 130 km/h: fast motorway (aerodynamic drag)
-        (160, 1.55),  # >130 km/h: very high speed
+        (10, 1.70),   # 0 - 10 km/h: congested urban / idling [ASSUMPTION]
+        (20, 1.35),   # 10 - 20 km/h: dense urban traffic [ASSUMPTION]
+        (35, 1.10),   # 20 - 35 km/h: urban free flow [ASSUMPTION]
+        (50, 0.90),   # 35 - 50 km/h: arterial road [ASSUMPTION]
+        (70, 0.82),   # 50 - 70 km/h: rural / bypass optimum [ASSUMPTION]
+        (90, 0.88),   # 70 - 90 km/h: standard highway [ASSUMPTION]
+        (110, 1.05),  # 90 - 110 km/h: motorway [ASSUMPTION]
+        (130, 1.28),  # 110 - 130 km/h: fast motorway (aerodynamic drag) [ASSUMPTION]
+        (160, 1.55),  # >130 km/h: very high speed [ASSUMPTION]
     ]
 
     def __init__(self, api_key: Optional[str] = None, snapshot_dir: Optional[Union[str, Path]] = None):
