@@ -112,8 +112,23 @@ Tüm sonuçlar `Source/benchmark_results/t10_cohort_summary.csv` ve `t10_ablatio
 
 ---
 
-## 7. Sonuç ve Bilimsel Yorum
+## 7. Sonuç ve Dürüst Bilimsel Değerlendirme
 
-1. **$M_1 \approx B_5$ Eşdeğerliği:** Sinek yönelim devresi ($M_1$), test edilen karayolu rotalarında açısal yön hatasını minimize eden nöronsuz geometrik kural ($B_5$) ile **%90.6** oranında aynı rotayı seçmektedir.
-2. **Konnektom ve Karıştırma Kontrolü ($C_5$):** Devrenin kablolaması rastgele karıştırıldığında ($C_5$) uyum %31.2'ye düşmektedir. Bu bulgu, devrenin yön hatasını minimize etme kabiliyetinin rastlantısal olmadığını, sinek sinaptik mimarisinin bu geometrik hesabı gerçekleştiren biyolojik bir operatör olduğunu kanıtlar.
-3. **Mesafe ve Süre Davranışı:** $M_1$ mesafeyi veya süreyi hesaplamaz. Ancak karayolu ağlarında hedefe en doğrudan bakan rotalar çoğunlukla daha az dolambaçlı ($I$ düşük) olduğundan, $M_1$ seçimleri 27/32 senaryoda (%84.4) en düşük dolambaçlı rotayla örtüşür.
+1. **Elle Kurulan Soyutlama ($C_1 \approx B_5$ Eşdeğerliği):**
+   - Elle kurulan sürekli açısal model ($C_1 / M_1\text{-v0}$), nöronsuz geometrik açı hatası kuralı ($B_5$) ile **29/32 (%90,6)** oranında örtüşmektedir.
+   - Bu durum, devrenin elle tanımlanmış faz kayması ve sinüzoidal eşleşmesinin pratikte bir "yönelim hatası minimizasyon operatörü" gibi davrandığını gösterir.
+
+2. **Konnektom ($C_4$) ve Karıştırma Kontrolü ($C_5$) Gerçeği:**
+   - Janelia EM konnektomundan türetilen $C_4$ modeli, $B_5$ ile yalnızca **13/32 (%40,6)**, $C_1$ ile **14/32 (%43,8)** uyum göstermektedir.
+   - 200 farklı tohumla yürütülen derece-koruyan karıştırma kontrolü ($C_5$) ortalama **15,08/32 (%47,1)** $B_5$ uyumu üretmiştir (95% GA: [9, 21]).
+   - Analitik üniform rastgele seçim ($B_4$) beklentisi **14,00/32 (%43,8)**'dir.
+   - Permütasyon p-değeri $p = 0,7900$ ($B_5$) ve $p = 0,6550$ ($C_1$) olarak hesaplanmıştır.
+   - **Sonuç:** Gerçek konnektom ile karıştırılmış bağlantı arasında istatistiksel bir fark gösterilememiştir; her ikisi de şans düzeyindedir. Ham konnektom yapısının rota kararlarına bağımsız bir katkı sağladığı **kanıtlanmamıştır**.
+
+3. **$C_4$'ün Başarısızlık Teşhisi:**
+   - T2 nitel testlerinde $C_4$, simetrik tepe ve sıfırlama özelliklerinin 3'ünden kalmıştır (PFL3-L sağa dönüş hatası üretmekte, hedefe $0^\circ$ ve $180^\circ$'de direksiyon komutu sıfırlanmamaktadır).
+   - **Temel Neden:** Veritabanındaki rastgele bodyId sıralaması PB glomerulus ve FB kolon fazlarını bozmuş, hedef-normalizasyonu ise dendritik kutuplaşmayı temsil edememiştir.
+
+4. **Dinamik Yön ($C_2$) ve Sürüklenme Ayrışması:**
+   - Halka atraktörlü dinamik model ($C_2$), $B_5$'ten 11 senaryoda ayrışmaktadır (hepsi $>\%1$ materyal fark).
+   - Ancak nöronsuz "entegre yönlü kural" ($B_{5\text{-int}}$) ile karşılaştırıldığında uyum yalnızca **15/32 (%46,9)** düzeyinde kalmaktadır ve gürültü arttıkça tohum kararlılığı ($K$) %96,9'dan %62,2'ye gerilemektedir. Bu ayrışma üstün bir rota planlamasından değil, birikimli açısal sürüklenmeden kaynaklanmaktadır.

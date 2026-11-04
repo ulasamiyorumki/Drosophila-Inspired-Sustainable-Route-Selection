@@ -459,5 +459,13 @@ The project prioritizes a feasible and interpretable engineering design rather t
 | **0.10** | 98.8% | 93.8% (30/32) | 70.0% |
 | **0.20** | 95.3% | 78.1% (25/32) | 50.0% |
 
-### 17.4. Scientific Conclusion
-The biological CX steering circuit $M_1$ closely implements angular heading error minimization, agreeing with the neuron-free geometric rule $B_5$ in **90.6%** of cases overall and **90.9%** in trade-off scenarios. The degree-preserving shuffled wiring control ($C_5$) demonstrates that this behavior is destroyed (dropping to 31.2%) when biological synaptic topology is scrambled, confirming that the CX connectome specifically instantiates this geometric steering computation.
+### 17.4. Scientific Conclusion & Honest Assessment
+1. **Hand-Crafted Model ($C_1 \approx B_5$):** The hand-crafted continuous angular abstraction ($C_1 / M_1\text{-v0}$) closely implements angular heading error minimization, agreeing with the neuron-free geometric rule $B_5$ in **90.6%** of cases overall (29/32) and **90.9%** in trade-off scenarios (10/11).
+2. **Connectome ($C_4$) vs. Shuffled Wiring ($C_5$):**
+   - The connectome-derived model $C_4$ agreed with $B_5$ in only **13/32 (40.6%)** and with $C_1$ in **14/32 (43.8%)**.
+   - A 200-seed degree-preserving shuffled wiring null distribution yielded a mean agreement of **15.08/32 (47.1%)** with $B_5$ (95% CI: [9, 21]).
+   - The analytical expectation under uniform random choice ($B_4$) is **14.00/32 (43.8%)**.
+   - Permutation testing yields $p = 0.7900$ vs $B_5$ and $p = 0.6550$ vs $C_1$.
+   - **Conclusion:** The raw connectome-derived wiring cannot be statistically distinguished from shuffled wiring controls or random choice. The contribution of biological synaptic wiring to route selection remains **unproven**.
+3. **Diagnosis of Connectome Failure:** In qualitative T2 property tests, $C_4$ failed 3 out of 4 properties because database body-ID ordering lost the anatomical PB glomerulus and FB column phase relationships, and simple target normalization did not account for dendritic polarity.
+4. **Dynamic Heading ($C_2$):** Diverges from $B_5$ in 11/32 scenarios (all material $> 1\%$). However, agreement with a neuron-free integrated baseline ($B_{5\text{-int}}$) is only 46.9%, and selection consistency $K$ drops from 96.9% to 62.2% under noise, indicating that divergence is primarily driven by accumulated drift rather than biologically guided optimization.
