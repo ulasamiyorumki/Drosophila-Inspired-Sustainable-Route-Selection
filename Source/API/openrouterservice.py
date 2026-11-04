@@ -367,10 +367,14 @@ class OpenRouteServiceClient:
         profile: str = "driving-car",
         vehicle_type: str = "passenger_car_default",
         weight_factor: float = 1.4,
-        share_factor: float = 0.6,
-        use_speed_dependent_co2: bool = True
+        share_factor: float = 0.5,
+        use_speed_dependent_co2: bool = True,
+        dedup_threshold: float = 0.01
     ) -> List[Dict[str, Any]]:
-        """Fetch, parse, and return alternative routes between origin and destination."""
+        """
+        Fetch, parse, and return alternative routes between origin and destination.
+        Applies a tightened share_factor and filters out near-duplicate candidates (< 1% diff).
+        """
         if isinstance(start, str):
             origin_name = start
             start_coords = self.geocode(start)
@@ -404,13 +408,36 @@ class OpenRouteServiceClient:
             use_speed_dependent_co2=use_speed_dependent_co2
         )
 
+        # Filter out near-identical duplicate candidates (< 1% distance and < 1% duration diff)
+        distinct_routes: List[Dict[str, Any]] = []
+        for r in routes:
+            is_dup = False
+            for existing in distinct_routes:
+                d_base = max(1e-3, min(r["distance_km"], existing["distance_km"]))
+                t_base = max(1e-3, min(r["duration_min"], existing["duration_min"]))
+                d_rel = abs(r["distance_km"] - existing["distance_km"]) / d_base
+                t_rel = abs(r["duration_min"] - existing["duration_min"]) / t_base
+                if d_rel < dedup_threshold and t_rel < dedup_threshold:
+                    logger.info(
+                        f"Pruned near-duplicate route {r['route_id']} (d_diff={d_rel*100:.2f}%, t_diff={t_rel*100:.2f}%) "
+                        f"in favor of {existing['route_id']}."
+                    )
+                    is_dup = True
+                    break
+            if not is_dup:
+                distinct_routes.append(r)
+
+        # Re-index remaining distinct routes as R1, R2, R3...
+        for idx, r in enumerate(distinct_routes):
+            r["route_id"] = f"R{idx + 1}"
+
         # Log distinct alternatives received (I7)
         logger.info(
             f"Query {origin_name} -> {destination_name}: requested {target_alternatives} alternatives, "
-            f"received {len(routes)} routes."
+            f"received {len(routes)} raw -> {len(distinct_routes)} distinct routes after deduplication."
         )
 
-        return routes
+        return distinct_routes
 
     @staticmethod
     def identify_baselines(routes: List[Dict[str, Any]]) -> Dict[str, Any]:

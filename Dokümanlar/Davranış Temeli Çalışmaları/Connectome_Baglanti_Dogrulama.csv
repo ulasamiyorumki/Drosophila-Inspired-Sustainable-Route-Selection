@@ -1,6 +1,6 @@
-﻿Edge ID,Source Types,Target Types,Dataset,Query Date,Connection Status,Total Cell-Pair Edges,Total Synapses (weight sum),Unique Sources (Pre),Unique Targets (Post),Literature Note
+Edge ID,Source Types,Target Types,Dataset,Query Date,Connection Status,Total Cell-Pair Edges,Total Synapses (weight sum),Unique Sources (Pre),Unique Targets (Post),Literature Note
 E5,"PFNa, PFNd, PFNm_a, PFNm_b, PFNp_a, PFNp_b, PFNp_c, PFNp_d, PFNp_e, PFNv",hDeltaB,male-cns:v1.0,2026-11-04 08:38:24 UTC,Verified,568,24522,70,19,Transforming body- to world-centric coordinates (Lu et al. 2022)
 E6,EPG,PFL3,male-cns:v1.0,2026-11-04 08:38:24 UTC,Verified,113,1182,41,24,Heading representation input to steering neurons (Westeinde et al. 2024)
 E7,"FC2A, FC2B, FC2C",PFL3,male-cns:v1.0,2026-11-04 08:38:24 UTC,Verified,576,7690,92,24,Goal direction input to steering neurons (Mussells Pires et al. 2024)
-E8,hDeltaB,PFL3,male-cns:v1.0,2026-11-04 08:38:24 UTC,Verified,10,32,6,9,Movement vector to steering pathway (Lyu et al. 2024)
+E8,hDeltaB,PFL3,male-cns:v1.0,2026-11-04 08:38:24 UTC,Verified,10,32,6,9,Fan-shaped body vector-to-steering columnar synapse (Hulse et al. 2021 eLife; Westeinde et al. 2024 Nature)
 E9,PFL3,DNa02,male-cns:v1.0,2026-11-04 08:38:24 UTC,Verified,24,736,24,2,Descending steering command to motor circuits (Rayshubskiy et al. 2024/2025)

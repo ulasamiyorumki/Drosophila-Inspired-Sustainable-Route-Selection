@@ -65,7 +65,7 @@ TARGET_EDGES = [
         "edge_id": "E8",
         "source_types": ["hDeltaB"],
         "target_types": ["PFL3"],
-        "literature_note": "Movement vector to steering pathway (Lyu et al. 2024)"
+        "literature_note": "Fan-shaped body vector-to-steering columnar synapse (Hulse et al. 2021 eLife; Westeinde et al. 2024 Nature)"
     },
     {
         "edge_id": "E9",

@@ -40,7 +40,9 @@ class CXSteeringSNN:
         tau_m: float = 0.02,
         v_thresh: float = 1.0,
         noise_std: float = 0.02,
-        seed: Optional[int] = 42
+        seed: Optional[int] = 42,
+        mode: str = "base",
+        alpha_pfl2: float = 1.5
     ):
         """
         Initialize the CX steering circuit parameters.
@@ -57,6 +59,9 @@ class CXSteeringSNN:
             v_thresh: Firing threshold for LIF integration [ASSUMPTION: 1.0].
             noise_std: Standard deviation of Gaussian membrane noise [ASSUMPTION: 0.02].
             seed: Random seed for deterministic reproducibility.
+            mode: Readout model mode: 'base' (pure |PFL3_R - PFL3_L| steering error) or
+                  'pfl2' (compensated with PFL2 anti-goal term to prevent false nulling).
+            alpha_pfl2: Weight of the PFL2 anti-goal penalty in compensated mode [assumption: 1.5].
         """
         self.num_columns = num_columns
         self.phase_offset_rad = math.radians(phase_offset_deg)
@@ -64,6 +69,8 @@ class CXSteeringSNN:
         self.v_thresh = v_thresh
         self.noise_std = noise_std
         self.seed = seed
+        self.mode = mode.lower()
+        self.alpha_pfl2 = alpha_pfl2
 
         # Column preferred angles evenly distributed over [0, 2*pi) [assumption]
         self.column_angles = np.linspace(0, 2 * np.pi, num_columns, endpoint=False)
@@ -87,15 +94,17 @@ class CXSteeringSNN:
         norm = np.sum(bump)
         return bump / norm if norm > 0 else bump
 
-    def compute_pfl3_inputs(self, heading_deg: float, goal_deg: float) -> Tuple[float, float]:
+    def compute_cx_inputs(self, heading_deg: float, goal_deg: float) -> Tuple[float, float, float]:
         """
-        Compute total drive to PFL3-Left and PFL3-Right populations.
+        Compute total drive to PFL3-Left, PFL3-Right, and PFL2 populations.
         
-        In Drosophila CX, PFL3-R receives E-PG shifted by -Delta_phi (to the right)
-        and FC2 goal input. When goal is to the right of heading, PFL3-R activity
-        is higher than PFL3-L, triggering a right turn [literature: Westeinde et al. 2024].
+        In Drosophila CX:
+        - PFL3-R receives E-PG shifted by -Delta_phi (to the right) and FC2 goal input.
+        - PFL3-L receives E-PG shifted by +Delta_phi (to the left) and FC2 goal input.
+        - PFL2 neurons receive unshifted E-PG and anti-goal (goal + pi) FC/hDelta input,
+          firing maximally when heading is 180 degrees away from the goal to resolve
+          the 'false nulling' problem [literature: Westeinde et al. 2024].
         """
-        # E-PG heading bump with phase shifts
         heading_rad = math.radians(heading_deg % 360.0)
         goal_rad = math.radians(goal_deg % 360.0)
 
@@ -103,15 +112,24 @@ class CXSteeringSNN:
         epg_drive_r = np.maximum(0.0, np.cos(self.column_angles - (heading_rad + self.phase_offset_rad)))
         # PFL3-Left input: E-PG shifted left (-phase_offset in clockwise coordinates) aligned with goal
         epg_drive_l = np.maximum(0.0, np.cos(self.column_angles - (heading_rad - self.phase_offset_rad)))
-
         # FC2 goal drive
         fc2_drive = np.maximum(0.0, np.cos(self.column_angles - goal_rad))
+
+        # PFL2 unshifted heading and anti-goal drive (shifted by pi)
+        epg_center = np.maximum(0.0, np.cos(self.column_angles - heading_rad))
+        pfl2_antigoal = np.maximum(0.0, np.cos(self.column_angles - (goal_rad + np.pi)))
 
         # Summed synaptic coincidence across columns [literature: Westeinde et al. 2024]
         drive_r = float(np.sum(epg_drive_r * fc2_drive))
         drive_l = float(np.sum(epg_drive_l * fc2_drive))
+        drive_pfl2 = float(np.sum(epg_center * pfl2_antigoal))
 
-        return drive_r, drive_l
+        return drive_r, drive_l, drive_pfl2
+
+    def compute_pfl3_inputs(self, heading_deg: float, goal_deg: float) -> Tuple[float, float]:
+        """Backward-compatible helper returning PFL3 (drive_r, drive_l)."""
+        dr, dl, _ = self.compute_cx_inputs(heading_deg, goal_deg)
+        return dr, dl
 
     def simulate_segment(
         self,
@@ -122,54 +140,54 @@ class CXSteeringSNN:
         rng: Optional[np.random.RandomState] = None
     ) -> Dict[str, Any]:
         """
-        Simulate PFL3-L and PFL3-R membrane dynamics for the duration of one route segment.
-        
-        Args:
-            heading_deg: Compass bearing of segment (theta_i).
-            goal_deg: Compass bearing to destination (g_i).
-            duration_sec: ORS duration budget for this segment.
-            dt: Simulation time step in seconds [assumption: 50 ms].
-            rng: Optional dedicated RandomState for determinism.
-            
-        Returns:
-            Dictionary containing average steering signal and trajectory.
+        Simulate PFL3-L, PFL3-R, and PFL2 membrane dynamics for the duration of one route segment.
         """
         if duration_sec <= 0:
             duration_sec = dt
 
         n_steps = max(1, int(round(duration_sec / dt)))
-        drive_r, drive_l = self.compute_pfl3_inputs(heading_deg, goal_deg)
+        drive_r, drive_l, drive_pfl2 = self.compute_cx_inputs(heading_deg, goal_deg)
 
         v_r = 0.0
         v_l = 0.0
+        v_pfl2 = 0.0
         steering_signals = []
+        pfl2_signals = []
 
         local_rng = rng if rng is not None else np.random.RandomState(self.seed)
 
         for _ in range(n_steps):
             noise_r = local_rng.normal(0, self.noise_std)
             noise_l = local_rng.normal(0, self.noise_std)
+            noise_pfl2 = local_rng.normal(0, self.noise_std)
 
             # Leaky integrate dynamics with noise [assumption]
             dv_r = (-v_r + drive_r + noise_r) * (dt / self.tau_m)
             dv_l = (-v_l + drive_l + noise_l) * (dt / self.tau_m)
+            dv_pfl2 = (-v_pfl2 + drive_pfl2 + noise_pfl2) * (dt / self.tau_m)
 
             v_r = max(0.0, v_r + dv_r)
             v_l = max(0.0, v_l + dv_l)
+            v_pfl2 = max(0.0, v_pfl2 + dv_pfl2)
 
             # Steering command: s(t) = PFL3_R - PFL3_L [literature: Westeinde 2024]
-            # s > 0 -> steer right; s < 0 -> steer left
             s_t = v_r - v_l
             steering_signals.append(s_t)
+            pfl2_signals.append(v_pfl2)
 
         mean_s = float(np.mean(steering_signals))
         mean_abs_s = float(np.mean(np.abs(steering_signals)))
+        mean_pfl2 = float(np.mean(pfl2_signals))
+        compensated_effort = float(np.mean(np.abs(steering_signals) + self.alpha_pfl2 * np.array(pfl2_signals)))
 
         return {
             "drive_r": drive_r,
             "drive_l": drive_l,
+            "drive_pfl2": drive_pfl2,
             "mean_steering": mean_s,
             "mean_abs_steering": mean_abs_s,
+            "mean_pfl2": mean_pfl2,
+            "compensated_effort": compensated_effort,
             "duration_sec": duration_sec,
             "steps": n_steps
         }
@@ -177,28 +195,33 @@ class CXSteeringSNN:
     def evaluate_route(self, route: Dict[str, Any]) -> Dict[str, Any]:
         """
         Evaluate a candidate route through the CX steering circuit.
-        
-        Readout rule [Section 4.3]:
-        effort(route) = mean over route time of |s(t)| (cumulative heading-goal correction)
+        Computes both pure PFL3 steering effort (effort_base) and PFL2-compensated effort.
+        Also tracks backward time (heading error > 90 deg).
         """
         steps = route.get("steps", [])
         rng = np.random.RandomState(self.seed)
 
         if not steps:
-            # Fallback for routes with single step or raw coordinate line
             theta = route.get("initial_heading_deg", 0.0)
             goal = route.get("destination_bearing_deg", 0.0)
             dur = route.get("duration_sec", 60.0)
             res = self.simulate_segment(theta, goal, dur, rng=rng)
-            effort = res["mean_abs_steering"]
+            diff = abs((abs(theta - goal) + 180.0) % 360.0 - 180.0)
+            back_ratio = 1.0 if diff > 90.0 else 0.0
+            eff_score = res["compensated_effort"] if self.mode == "pfl2" else res["mean_abs_steering"]
             return {
                 "route_id": route["route_id"],
-                "effort_score": round(effort, 4),
+                "effort_score": round(eff_score, 4),
+                "effort_base": round(res["mean_abs_steering"], 4),
+                "effort_pfl2": round(res["compensated_effort"], 4),
+                "backward_time_ratio": round(back_ratio, 4),
                 "step_evaluations": [res]
             }
 
-        total_weighted_effort = 0.0
+        total_weighted_base = 0.0
+        total_weighted_pfl2 = 0.0
         total_duration = 0.0
+        total_backward_sec = 0.0
         step_evals = []
 
         for step in steps:
@@ -211,14 +234,28 @@ class CXSteeringSNN:
             res = self.simulate_segment(theta_i, goal_i, dur_i, rng=rng)
             step_evals.append(res)
 
-            total_weighted_effort += res["mean_abs_steering"] * dur_i
+            total_weighted_base += res["mean_abs_steering"] * dur_i
+            total_weighted_pfl2 += res["compensated_effort"] * dur_i
             total_duration += dur_i
 
-        mean_route_effort = total_weighted_effort / total_duration if total_duration > 0 else 0.0
+            # Check heading error relative to goal
+            diff_ang = abs((abs(theta_i - goal_i) + 180.0) % 360.0 - 180.0)
+            if diff_ang > 90.0:
+                total_backward_sec += dur_i
+
+        effort_base = total_weighted_base / total_duration if total_duration > 0 else 0.0
+        effort_pfl2 = total_weighted_pfl2 / total_duration if total_duration > 0 else 0.0
+        back_ratio = total_backward_sec / total_duration if total_duration > 0 else 0.0
+
+        active_score = effort_pfl2 if self.mode == "pfl2" else effort_base
 
         return {
             "route_id": route["route_id"],
-            "effort_score": round(mean_route_effort, 4),
+            "effort_score": round(active_score, 4),
+            "effort_base": round(effort_base, 4),
+            "effort_pfl2": round(effort_pfl2, 4),
+            "backward_time_ratio": round(back_ratio, 4),
+            "backward_time_sec": round(total_backward_sec, 2),
             "total_duration_sec": total_duration,
             "step_evaluations": step_evals
         }
@@ -241,15 +278,24 @@ class CXSteeringSNN:
         best_effort, best_id, best_ev, best_route = evaluated[0]
 
         all_scores = {r["route_id"]: ev["effort_score"] for _, _, ev, r in evaluated}
+        all_backwards = {r["route_id"]: ev["backward_time_ratio"] for _, _, ev, r in evaluated}
+
+        m_id = "M1_PFL2" if self.mode == "pfl2" else "M1"
+        m_name = (
+            "CX Steering SNN (PFL2 Compensated)" if self.mode == "pfl2"
+            else "CX Steering SNN (PFL3 Base)"
+        )
 
         return {
-            "method_id": "M1",
-            "method_name": "CX Steering SNN (E-PG/FC2 -> PFL3)",
+            "method_id": m_id,
+            "method_name": m_name,
             "selected_route_id": best_id,
             "selected_route": best_route,
             "score_value": best_effort,
             "score_unit": "mean_abs_steering_effort",
             "all_scores": all_scores,
+            "all_backward_ratios": all_backwards,
+            "evaluation_details": best_ev,
             "seed": self.seed
         }
 

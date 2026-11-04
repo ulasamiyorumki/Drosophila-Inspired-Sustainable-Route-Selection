@@ -1,0 +1,4 @@
+﻿Group,Count,M1 vs B5 (Geometric),M1 vs B1 (Shortest),M1 vs B2 (Fastest),M1 vs B3 (Lowest CO2),M1_PFL2 vs B1 (Shortest),M1_PFL2 vs B2 (Fastest),M1_PFL2 vs B5 (Geometric),M1 vs M1_PFL2 (Agreement)
+All Scenarios,33,30/33 (90.9%),27/33 (81.8%),21/33 (63.6%),26/33 (78.8%),26/33 (78.8%),22/33 (66.7%),32/33 (97.0%),30/33 (90.9%)
+Trade-off Scenarios (Informative: Shortest != Fastest/CO2),11,10/11 (90.9%),8/11 (72.7%),2/11 (18.2%),7/11 (63.6%),7/11 (63.6%),3/11 (27.3%),11/11 (100.0%),10/11 (90.9%)
+No-Trade-off Scenarios (Redundant: Shortest == Fastest == CO2),22,20/22 (90.9%),19/22 (86.4%),19/22 (86.4%),19/22 (86.4%),19/22 (86.4%),19/22 (86.4%),21/22 (95.5%),20/22 (90.9%)

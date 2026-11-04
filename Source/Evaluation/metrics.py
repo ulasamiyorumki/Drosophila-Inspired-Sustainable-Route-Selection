@@ -96,8 +96,11 @@ def compare_all_methods(
     m0_model = WeightedCostSNN(seed=m0_seed)
     m0 = m0_model.select_route(routes)
 
-    m1_model = CXSteeringSNN(seed=m1_seed)
+    m1_model = CXSteeringSNN(seed=m1_seed, mode="base")
     m1 = m1_model.select_route(routes)
+
+    m1_pfl2_model = CXSteeringSNN(seed=m1_seed, mode="pfl2")
+    m1_pfl2 = m1_pfl2_model.select_route(routes)
 
     # Minimum values across the candidate set for optimality ratio calculations
     min_dist = min(r["distance_km"] for r in routes)
@@ -111,7 +114,8 @@ def compare_all_methods(
         ("B4", "Random Choice", b4["selected_route"], b4),
         ("B5", "Geometric Heading Rule", b5["selected_route"], b5),
         ("M0", "Weighted-Cost SNN", m0["selected_route"], m0),
-        ("M1", "CX Steering SNN (Primary)", m1["selected_route"], m1)
+        ("M1", "CX Steering SNN (Base PFL3)", m1["selected_route"], m1),
+        ("M1_PFL2", "CX Steering SNN (PFL2 Compensated)", m1_pfl2["selected_route"], m1_pfl2)
     ]
 
     records = []
@@ -127,6 +131,9 @@ def compare_all_methods(
         p_d = round(((metrics["distance_km"] - min_dist) / min_dist) * 100.0, 2) if min_dist > 0 else 0.0
         p_t = round(((metrics["duration_min"] - min_dur) / min_dur) * 100.0, 2) if min_dur > 0 else 0.0
         p_co2 = round(((metrics["estimated_co2_kg"] - min_co2) / min_co2) * 100.0, 2) if min_co2 > 0 else 0.0
+
+        # Evaluate route through M1 model to get backward duration ratio
+        ev_m1 = m1_model.evaluate_route(r)
 
         records.append({
             "Scenario ID": scenario_id,
@@ -148,7 +155,9 @@ def compare_all_methods(
             "Agrees with Fastest (B2)": "Yes" if r["route_id"] == b2["selected_route_id"] else "No",
             "Agrees with Min-CO2 (B3)": "Yes" if r["route_id"] == b3["selected_route_id"] else "No",
             "Agrees with Geometric (B5)": "Yes" if r["route_id"] == b5["selected_route_id"] else "No",
-            "M1 Effort Score": m1["all_scores"].get(r["route_id"], None) if mid == "M1" else None
+            "Backward Time Ratio (%)": round(ev_m1["backward_time_ratio"] * 100.0, 1),
+            "M1 Effort Base": round(ev_m1["effort_base"], 4),
+            "M1 Effort PFL2": round(ev_m1["effort_pfl2"], 4)
         })
 
     summary_df = pd.DataFrame(records)
@@ -162,7 +171,8 @@ def compare_all_methods(
         "b4_result": b4,
         "b5_result": b5,
         "m0_result": m0,
-        "m1_result": m1
+        "m1_result": m1,
+        "m1_pfl2_result": m1_pfl2
     }
 
 

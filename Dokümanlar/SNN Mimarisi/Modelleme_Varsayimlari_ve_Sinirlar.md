@@ -47,7 +47,7 @@ Birincil modelimiz (M1) şu soruyu yanıtlar:
 | **E5** | PFNa, PFNd, PFNm, PFNp, PFNv | hDeltaB | 568 | 24,522 | **Doğrulandı** | Koordinat dönüşümü (Lu et al. 2022) |
 | **E6** | EPG | PFL3 | 113 | 1,182 | **Doğrulandı** | Heading -> Steering girdisi (Westeinde et al. 2024) |
 | **E7** | FC2A, FC2B, FC2C | PFL3 | 576 | 7,690 | **Doğrulandı** | Goal -> Steering girdisi (Mussells Pires et al. 2024) |
-| **E8** | hDeltaB | PFL3 | 10 | 32 | **Doğrulandı** | Hareket vektörü entegrasyonu (Lyu et al. 2024) |
+| **E8** | hDeltaB | PFL3 | 10 | 32 | **Doğrulandı** | Fan-shaped body vektör-direksiyon sinapsı (Hulse et al. 2021 eLife; Westeinde et al. 2024 Nature) |
 | **E9** | PFL3 | DNa02 | 24 | 736 | **Doğrulandı** | Motor iniş komutu (Rayshubskiy et al. 2024/2025) |
 
 *Not:* Elektron mikroskobu (EM) konnektomundaki sinaps sayıları anatomik temas kayıtlarıdır; doğrudan sinaptik ağırlık veya fizyolojik işaret (+/-) olarak kullanılamaz.
