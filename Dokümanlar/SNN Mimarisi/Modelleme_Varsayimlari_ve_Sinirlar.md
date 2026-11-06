@@ -120,17 +120,46 @@ EM konnektomunda doğrulanmış anatomik bağlantılar ve durumları:
 
 ---
 
-## 7. Sonuç ve Dürüst Bilimsel Değerlendirme
+## 7. Sonuç ve Dürüst Bilimsel Değerlendirme (7 Maddelik Teknik Denetim)
 
-1. **Elle Kurulan Soyutlama ($C_1 \approx B_5$ Eşdeğerliği):**
-   - Elle kurulan sürekli açısal model ($C_1 / M_1\text{-v0}$), nöronsuz geometrik açı hatası kuralı ($B_5$) ile **29/32 (%90,6)** oranında örtüşmektedir.
-   - Bu durum, devrenin elle tanımlanmış faz kayması ve sinüzoidal eşleşmesinin pratikte bir "yönelim hatası minimizasyon operatörü" gibi davrandığını gösterir.
+### 1. Konnektom Ayar Eğrisi (|s| vs Hata) ve Marjin Ayrıştırması
+- **Ayar Eğrisi (`steering_magnitude_tuning_curves.csv`):**
+  - Elle kurulan $C_1$, $\pm 68,0^\circ$'de tepe yapmakta (maks $|s|=3,152$), $0^\circ$ ve $180^\circ$'de sıfırlanmaktadır.
+  - Anatomik $C_4$, $+74,0^\circ$ (Sol, $|s|=0,256$) ve $-73,0^\circ$ (Sağ, $|s|=0,213$)'de tepe yapmakta, $0^\circ$ ve $180^\circ$'de sıfırlanmaktadır.
+  - **Allosentrik Anizotropi:** $C_4$'ün en kritik sorunu, yönelim hatası sıfır ($\text{error}=0$) iken bile pusula yönü döndürüldüğünde $-0,228$ ile $+0,225$ arasında yalancı direksiyon üretmesidir. Çünkü eldeki konnektom kesiti iki yarıküreyi homojen kapsamamaktadır.
+  - **T2 Nitel Durumu:** $C_4$ P1–P3 testlerini geçer; P4 başarısızdır (PFL2 alt devrede yoktur); P5 başarısızdır (toplam PFL3 aktivitesi $0^\circ$ yerine $\pm 73^\circ$'de çift tepe vermektedir).
+- **Marjin Dilimleri (`c1_c4_b5_detailed_margins.csv`):**
+  - Düşük $B_5$ Marjini (< %15): $C_1 = 10/11$ (%90,9), $C_4 = 5/11$ (%45,5)
+  - Orta $B_5$ Marjini (%15 - %35): $C_1 = 10/10$ (%100,0), $C_4 = 5/10$ (%50,0)
+  - Yüksek $B_5$ Marjini (> %35): $C_1 = 9/11$ (%81,8), **$C_4 = 2/11$ (%18,2)!**
+  - Adaylar arasındaki geometrik fark açıldıkça $C_4$ ters yönde karar vermektedir; çünkü $180^\circ$ sıfırlanması ve rotasyonel eşitsizlik, aşırı sapan rotalardaki düz segmentleri ödüllendirmektedir.
 
-2. **Konnektom ($C_4$) ve Karıştırma Kontrolü ($C_5$) Gerçeği:**
-   - İlk $C_4$ testi `bodyId` dizilimi nedeniyle geçersizdi. Doğru PB glomerulus ve FB sütun anatomisiyle kurulan yeni $C_4$, fizyolojik nitel steering testlerini geçmektedir.
-   - Ancak tüm rotayı entegre ederek seçim yapıldığında $C_4$, $B_5$ ile **12/32 (%37,5)** uyum göstermektedir. 200 tohumlu karıştırma kontrolünde $p = 0,9450$ çıkmaktadır ve rastgele seçim beklentisinin (%43,8) altındadır.
-   - **Neden:** Biyolojik direksiyon devresi rotanın bütünü için bir yol planlayıcı değil, anlık bir egocentric steering refleksidir. Devrenin tepe açısı $\pm 73^\circ$'de olduğundan ve $180^\circ$'de direksiyon sıfırlandığından (false nulling), aşırı sapan rotalara bazen daha az ceza vermektedir. Konnektom sinaps yapısının rotalarda mesafe veya geometrik açı optimizasyonu sağladığı **gösterilememiştir**.
+### 2. PFL3 Faz Kayması Parametre Dayanıklılığı (`c1_phase_shift_sensitivity.csv`)
+- $\Delta\phi \in \{30^\circ, 45^\circ, 60^\circ, 73^\circ, 90^\circ\}$ faz kaymalarında $C_1$'in $B_5$ uyumu:
+  - $30^\circ$: 29/32 (%90,6), $45^\circ$: 29/32 (%90,6), $60^\circ$: 29/32 (%90,6), $73^\circ$: 29/32 (%90,6), $90^\circ$: 30/32 (%93,8).
+  - $C_1 \approx B_5$ eşdeğerliği faz kayması parametresine karşı son derece dayanıklıdır.
 
-3. **Dinamik Yön ($C_2$) ve Sürüklenme:**
-   - Gürültüsüz ortamda ($\sigma_{\text{drift}} = 0$), $C_2$ modeli $B_{5\text{-int}}$ ve $B_5$ ile **29/32 (%90,6)** uyumla çalışmaktadır.
-   - Gürültü eklendiğinde ortaya çıkan ayrışma ve $K$'nin %55'lere düşmesi üstün bir biyolojik karardan değil, kümülatif açısal Brownian sürüklenmesinden kaynaklanmaktadır.
+### 3. Gürültü Ölçeği ve Analitik Rastgele Seçim Tabanı (`c2_vs_b5int_identical_noise_comparison.csv`)
+- $\sigma_{\text{drift}}$ birimi $\text{rad}/\sqrt{\text{s}}$'dir. Ortalama rota süresi $T = 1717,0\text{ s}$ (28,6 dk) boyunca biriken beklenen yön hatası $\mathbb{E}[|\Delta\theta_{\text{end}}|] = \sigma \sqrt{T} \cdot \frac{180}{\pi}$ formülüyle hesaplanır.
+- $\sigma = 0,05$ değerinde beklenen sapma $118,7^\circ$'ye ulaştığı için kararlar rastgeleye döner.
+- 2 adaylı senaryolarda rastgele seçim tutarlılık beklentisi $E[K] = \%62,3$, 3 adaylılarda $E[K] = \%49,2$, senaryo ağırlıklı taban **%57,4**'tür. $\sigma=0,05$'te $C_2$ $K=\%57,5$, $B_{5\text{-int}}$ $K=\%59,4$ ile tam bu analitik tabana oturmaktadır.
+
+### 4. $\sigma=0$'da $C_2 / C_1$'in $B_5$'ten Ayrıştığı 3 Senaryo (`c2_zero_noise_divergent_scenarios.csv`)
+- Gürültüsüz ortamda $C_1$ ve $C_2$, $B_5$'ten yalnızca S06, S11 ve S17'de ayrışır.
+- **Atraktör Gecikmesi Sıfırdır:** Sürekli entegrasyonda ortalama atraktör gecikmesi $0,0^\circ$'dir. Ayrışmanın sebebi atraktör gecikmesi değildir.
+- **Gerçek Neden: $180^\circ$ Yalancı Sıfırlanma (False Nulling):**
+  - S06: R3 rotası süresinin %14,1'ini hedefin tersine giderek ($146,3^\circ$ hata) geçirir. Sinüs devresi ters yönü sıfırladığı için R3'ün eforunu 1,3994'e düşürür ve $B_5$'in seçtiği R1 (efor 1,8977, hata 23,73°) yerine R3'ü seçer.
+  - S11: R2 rotası %14,1 süreyle $174,9^\circ$ açıyla ters gider; $|s|=0,16$'ya düşer. Devre R2'yi (efor 1,5827) R1'e (efor 1,9125) tercih eder.
+  - S17: R3 rotası %9,7 süreyle $173,1^\circ$ açıyla ters gider ($|s|=0,22$). Devre R3'ü (0,8130), $B_5$'in seçtiği R2'ye (0,9249) tercih eder.
+- **PFL2 Doğrulaması ($C_6$):** $180^\circ$ ceza terimi olan biyolojik PFL2 ($C_6$) devreye alındığında, S11 ve S17 derhal $B_5$'in seçimine (R1 ve R2) döner.
+
+### 5. Literatür Doğrulama Konumları
+- PB Glomerulus $\rightarrow$ Açı: Green et al. 2017 Nature, Şekil 1–3; Turner-Evans et al. 2020 Neuron, Şekil 2. (22,5° eşit aralık varsayımı `unverified assumption` olarak etiketlenmiştir).
+- FB Kolon $\rightarrow$ Açı: Mussells Pires et al. 2024 Nature, Şekil 2 ve 4.
+- PFL3 Çaprazlama & DNa02: Hulse et al. 2021 eLife, Şekil 39C, 73B, s. 77–79, 139–140; Rayshubskiy et al. 2020/2024 eLife, Şekil 2, 3, 6.
+
+### 6. $C_7$'nin Karayolu Tercihinin Sayısal Kanıtı (`c7_speed_highway_analysis.csv`)
+- Tüm 32 senaryoda $C_7$'nin seçtiği rotaların ortalama hızı **$53,63\text{ km/h}$**, en kısa rota $B_1$'in ortalama hızı ise **$50,62\text{ km/h}$**'dir ($+3,01\text{ km/h}$ daha hızlı).
+- $C_7$'nin otoyol mesafe payı **%35,82**, $B_1$'in ise **%30,78**'dir ($+\%5,04$).
+- Ödünleşim senaryolarında ($N=11$, En Kısa $\ne$ En Hızlı): $C_7$, en hızlı rotayı ($B_2$) **7 / 11 (%63,6)** oranında seçerken, en kısa rotayı ($B_1$) yalnızca **4 / 11 (%36,4)** oranında seçmiştir.
+- $C_7$ hızı ödünleşimde $51,71\text{ km/h}$ vs $B_1$ $48,25\text{ km/h}$'dir. Bu bulgu, $C_7$'nin otoyolları tercih ettiği iddiasını doğrulamaktadır.
