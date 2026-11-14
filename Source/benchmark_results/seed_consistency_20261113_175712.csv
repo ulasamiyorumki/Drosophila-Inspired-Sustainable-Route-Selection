@@ -1,0 +1,35 @@
+﻿Scenario ID,Origin,Destination,Alternatives Count,Dominant Route,Consistency K,Counts
+S01,"Kadıköy, İstanbul","Beşiktaş, İstanbul",2,R2,1.0,{'R2': 10}
+S02,"Üsküdar, İstanbul","Sarıyer, İstanbul",2,R1,1.0,{'R1': 10}
+S03,"Bakırköy, İstanbul","Pendik, İstanbul",3,R2,1.0,{'R2': 10}
+S04,"Beylikdüzü, İstanbul","Taksim, İstanbul",2,R1,1.0,{'R1': 10}
+S05,"Şişli, İstanbul","Kartal, İstanbul",2,R2,1.0,{'R2': 10}
+S06,"Maltepe, İstanbul","Ataşehir, İstanbul",3,R2,1.0,{'R2': 10}
+S07,"Sabiha Gökçen Havalimanı, İstanbul","Taksim, İstanbul",2,R1,1.0,{'R1': 10}
+S08,"Avcılar, İstanbul","Başakşehir, İstanbul",3,R1,1.0,{'R1': 10}
+S09,"Tuzla, İstanbul","Levent, İstanbul",2,R1,1.0,{'R1': 10}
+S10,"Kadıköy, İstanbul","Eyüpsultan, İstanbul",2,R2,1.0,{'R2': 10}
+S11,"Pendik, İstanbul","Ümraniye, İstanbul",2,R1,1.0,{'R1': 10}
+S12,"Fatih, İstanbul","Sarıyer, İstanbul",3,R1,1.0,{'R1': 10}
+S13,"Bakırköy, İstanbul","Levent, İstanbul",3,R1,1.0,{'R1': 10}
+S14,"Zeytinburnu, İstanbul","Ataşehir, İstanbul",2,R2,1.0,{'R2': 10}
+S15,"Kızılay, Ankara","Çayyolu, Ankara",3,R2,1.0,{'R2': 10}
+S16,"Keçiören, Ankara","Bilkent, Ankara",3,R3,1.0,{'R3': 10}
+S17,"Çankaya, Ankara","Gölbaşı, Ankara",2,R2,1.0,{'R2': 10}
+S18,"Batıkent, Ankara","Kızılay, Ankara",3,R1,1.0,{'R1': 10}
+S19,"Etimesgut, Ankara","Mamak, Ankara",3,R1,1.0,{'R1': 10}
+S20,"Yenimahalle, Ankara","ODTÜ, Ankara",2,R1,1.0,{'R1': 10}
+S22,"Alsancak, İzmir","Bornova, İzmir",3,R2,0.9,"{'R2': 9, 'R3': 1}"
+S24,"Balçova, İzmir","Çiğli, İzmir",3,R3,1.0,{'R3': 10}
+S25,"Buca, İzmir","Bornova, İzmir",2,R1,1.0,{'R1': 10}
+S26,"Karşıyaka, İzmir","Bornova, İzmir",2,R2,1.0,{'R2': 10}
+S27,"Gaziemir, İzmir","Konak, İzmir",2,R1,1.0,{'R1': 10}
+S28,"Nilüfer, Bursa","Yıldırım, Bursa",2,R1,1.0,{'R1': 10}
+S29,"Osmangazi, Bursa","Görükle, Bursa",2,R1,1.0,{'R1': 10}
+S31,"Antalya Kaleiçi, Antalya","Lara, Antalya",2,R1,1.0,{'R1': 10}
+S32,"Muratpaşa, Antalya","Konyaaltı, Antalya",2,R1,1.0,{'R1': 10}
+S33,"Kepez, Antalya","Lara, Antalya",2,R1,1.0,{'R1': 10}
+S34,"Eskişehir Gar, Eskişehir","Anadolu Üniversitesi, Eskişehir",3,R1,1.0,{'R1': 10}
+S35,"Tepebaşı, Eskişehir","Odunpazarı, Eskişehir",2,R2,1.0,{'R2': 10}
+S37,"Yüreğir, Adana","Seyhan, Adana",3,R3,1.0,{'R3': 10}
+S38,"Selçuklu, Konya","Meram, Konya",2,R1,1.0,{'R1': 10}

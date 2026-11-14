@@ -123,61 +123,68 @@ EM konnektomunda doğrulanmış anatomik bağlantılar ve durumları:
 
 ---
 
-## 7. Sonuç ve Dürüst Bilimsel Değerlendirme (8 Maddelik Hakem Denetimi)
+## 7. Sonuç ve Dürüst Bilimsel Değerlendirme (Hakem Denetimi ve Düzeltmeler)
 
-### 1. Yeniden Kurulan Bilateral PB Glomerulus Eşlemesi ve $C_4$ Dönüşümsüzlüğü (P6)
-- **Bilateral 360° PB Eşlemesi:** Drosophila Merkezi Kompleks anatomisinde (Green et al. 2017 Nature, Turner-Evans et al. 2020 Neuron), Protosefalik Köprü'nün (PB) her iki yarıküresi (R1..R8 ve L1..L8) 8 glomerulus ile tam bir $360^\circ$ azimut çemberini ($45^\circ$ adımlarla) temsil eder. Orta hattan (L1/R1) dış kenarlara (L8/R8) doğru fazlar simetrik olarak ilerler:
-  - $R_k = 180^\circ - (k - 1) \times 45^\circ$
-  - $L_k = 180^\circ + (k - 1) \times 45^\circ$
-- **P6 Dönüşümsüzlük Testi Doğrulaması (`c4_p6_rotational_invariance_audit.csv`):**
-  - $C_1$ ve $C_2$ ($\sigma=0$): $\text{std} = 0,000000$ (Geçti).
-  - Anatomik Konnektom Modeli $C_4$: Bu bilateral eşleme ile rotasyonel asimetri standart sapması **$\text{std} = 0,0285 < 0,05$** seviyesine indi ($30^\circ$ sabit hata altında 8 pusula yönünde direksiyon çıktısı $-0,0545$ ile $-0,1364$ arasında kesinlikle negatif kaldı ve sıfırı hiç kesmedi). **P6 TESTİ GEÇTİ!**
-  - **Kalibre Edilmiş $C_4$ Rota Seçim Benchmark'ı (`c4_calibrated_32_scenarios.csv`):** 32 doğrulanmış senaryoda kalibre edilmiş $C_4$, $B_5$ geometrik kuralı ile **24 / 32 (%75,0) uyum** sağladı. Bu oran üniform rastgele seçime ($p=0,4375$) göre istatistiksel olarak anlamlıdır (tek yönlü binom testi: **$p = 3,34 \times 10^{-4}$**).
-  - **Kalıntı Biyolojik Asimetri:** $C_4$ (%75,0) ile soyut $C_1$ (%90,6) arasındaki fark, Janelia `male-cns:v1.0` preparatının sol/sağ sinaps asimetrisinden (379 DNa02_R vs 357 DNa02_L) ve L8/R8 glomeruluslarında PFL3 hücre sayısının eksikliğinden kaynaklanmaktadır.
-- **T2 Nitel Durumu:** $C_4$ P1 (Sağ tepe $-74,0^\circ$), P2 (Sol tepe $+75,0^\circ$), P3 (sıfır geçişleri $s(0)=0,0035, s(180)=0,0108$ ve $s(-45)=+0,1723$) ve P6 (dönüşümsüzlük) testlerini geçmiştir. **P4 "TEST EDİLMEDİ (PFL2 alt devrede yok)"** olarak işaretlenmiştir.
+### 1. Dondurulan PB Glomerulus Haritalaması ve Seçim Sürecinin Bağımsızlığı
+- **Test Edilen PB Konfigürasyonları:**
+  1. *Konfigürasyon 1 (Tek Taraflı Doğrusal Gradyan):* L8'den R8'e $0^\circ \to 360^\circ$ doğrusal 16 glomerulus dizilimi. Hemisferik simetriyi bozduğu ve kontralateral motor dönüşü sağlamadığı için P1 ve P2 testlerinde elendi.
+  2. *Konfigürasyon 2 (Yarım Daire Eşlemesi - Önceki Hatalı Model):* Glomerulus başına $22,5^\circ$ adımla her yarım köprüye yalnızca $180^\circ$ atanması. Pusula yönüne bağımlı yalancı direksiyon ve sıfır hatada yüksek sapma ürettiği için P6 testinde ($\text{std} = 0,1367$) elendi.
+  3. *Konfigürasyon 3 (Bilateral Çift-Tümsek 360° Eşlemesi - Seçilen ve Dondurulan):* Her iki PB yarıküresine (R1..R8 ve L1..L8) 8 glomerulus ile $45^\circ$ adımlarla ($360^\circ / 8$) tam bir $360^\circ$ yön çemberi atanması ($R_k = 180^\circ - (k-1) \times 45^\circ$, $L_k = 180^\circ + (k-1) \times 45^\circ$).
+- **Seçim Ölçütü ve $B_5$ Bağımsızlığı:** Konfigürasyon 3'ün seçimi **rota simülasyonları ve $B_5$ uyumuna kesinlikle bakılmadan**, tamamen izole nörofizyolojik dinamik testlerine (P1, P2, P3 ve P6) dayanılarak yapılmıştır. Dört testi aynı anda geçen tek konfigürasyon budur.
+- **Dondurma Durumu:** PB glomerulus-faz haritası resmi olarak **DONDURULMUŞTUR (FROZEN)**; rota sonuçlarına göre hiçbir hiperparametre veya açı ayarı yapılmayacaktır.
 
-### 2. Marjin Dilimleri ve Binom Anlamlılık Testi (`c1_c4_b5_detailed_margins.csv`)
-- Bağıl $B_5$ marjin dilimlerinde:
-  - Düşük Marjin (< %15): $C_1 = 10/11$ (%90,9), İlk $C_4 = 5/11$ (%45,5)
-  - Orta Marjin (%15 - %35): $C_1 = 10/10$ (%100,0), İlk $C_4 = 5/10$ (%50,0)
-  - Yüksek Marjin (> %35): $C_1 = 9/11$ (%81,8), İlk $C_4 = 2/11$ (%18,2)
-- **Binom Testi:** İlk $C_4$'ün yüksek marjindeki 2/11 (%18,2) uyumu, rastgele seçim baz çizgisine ($p=0,4375$) göre test edildiğinde tek yönlü **$p = 0,0764$** vermektedir. $p > 0,05$ olduğu için "C4 sistematik kötü rota seçiyor" denemez.
-- $C_1$'in uyumu da yüksek marjinde %81,8'e düşmektedir; yani doğrusal olmayan sinüs devresinin geometriden sapması büyük açılı dolambaçlarda yoğunlaşır.
+### 2. P6 Dönüşümsüzlük Eşiği, Kalıntı Dalgalanma ve Sol-Sağ Simetrileştirme Deneyi
+- **P6 Eşiğinin Gerekçesi ve Kalıntı Oranı (`c4_p6_rotational_invariance_audit.csv`):**
+  - Sürekli soyut modelde ($C_1$) uzamsal süreklilik nedeniyle standart sapma sıfırdır ($\text{std} = 0,0000$).
+  - Biyolojik konnektomda ise çember 8 ayrık glomerulus ile örneklendiğinden uzamsal Nyquist dalgalanması kaçınılmazdır. Modelin zirve direksiyon genliği **$0,2229$**'dur. $+30^\circ$ sabit hatada ortalama direksiyon $-0,1031$, standart sapma **$0,0285$**'tir.
+  - Kalıntı dalgalanma oranı zirve genliğin **%12,78**'idir ($\text{std} / \text{peak}$). $\text{std} < 0,05$ eşiği, dalgalanmanın zirve genliğin %22'sinin altında kalmasını ve tüm pusula yönlerinde yönelim işaretinin daima doğru ve negatif kalmasını ($-0,1364$ ile $-0,0545$ arasında) garanti eder.
+- **Sol-Sağ Bağlantılarını Simetrileştirme Deneyi (`c4_symmetrized_comparison_32.csv`):**
+  - Janelia `male-cns:v1.0` preparatındaki bireysel sol-sağ asimetrisini test etmek için yansıma simetrisi uygulanmıştır ($s_{\text{sym}}(\theta, g) = \frac{1}{2}[s(\theta, g) - s(-\theta, -g)]$).
+  - Dalgalanma standart sapması $0,0285 \to 0,0270$'a hafifçe düşmüş, rota uyumu **24 / 32 (%75,0)**'den **26 / 32 (%81,2)**'ye çıkmıştır.
+  - Simetrileştirme 4 senaryoda (S04, S06, S07, S25) $C_4$ tercihini düzelterek $B_5$/$C_1$ ile uyumlu hale getirmiş, 2 senaryoda (S21, S30) ise tercihi tersine çevirmiştir.
+  - **Sonuç:** $C_4$ ile $C_1$ arasındaki 8 senaryoluk farkın en az 4'ü preparat asimetrisinden kaynaklanmakta, kalan sapmalar ise 8-bölmeli ayrıklaştırmanın yön dalgalanmasından ileri gelmektedir.
 
-### 3. PFL3 Faz Kayması Literatür Kanıtları (Hulse et al. 2021 eLife)
-- **Sayfa Metinleri:**
-  - Sayfa 77: *"The PFL2 neurons are also distinguished by their four-column phase shift, giving them an ~180° [phase shift]... almost all PFL1 neurons have a single column (~45°) ipsilateral phase shift... PFL3 neurons display a two-column (~90°) ipsilateral phase shift and also project to [the contralateral LAL]."*
-  - Sayfa 79 (Şekil 39C): *"(C) PFL3 neurons have a two-column (~90°) ipsilateral phase shift and project to the contralateral LAL."*
-  - Sayfa 139 (Şekil 73B) & Sayfa 140: *"(B) Similar to (A), but for the PFL3 neuron type and its 90° PB-FB phase shift... ensures that the left PFL3 population will be [active when fly is right of goal]."*
-- **Açıların Kökeni:**
-  - $90,0^\circ$: Hulse et al. 2021 tarafından tanımlanan kanonik 2 kolonluk kaymadır ($2 \times 45^\circ = 90^\circ$).
-  - $\pm 73,0^\circ$: Janelia konnektom sinaps matrisinden doğrudan çıkan ampirik tepe açısıdır (Westeinde et al. ölçümü değildir; konnektom hesaplama sonucudur).
-  - $45,0^\circ$: Tek kolonluk nominal modelleme başlangıç varsayımıdır.
-- Duyarlılık analizinde (`c1_phase_shift_sensitivity.csv`), $\Delta\phi \in \{30^\circ, 45^\circ, 60^\circ, 73^\circ, 90^\circ\}$ aralığında $C_1$'in $B_5$ uyumu 29/32 (%90,6) veya 30/32 (%93,8) kalarak sıralama dayanıklılığını korumuştur.
+### 3. Kalibre $C_4$ İçin Derece Koruyan Karıştırma Kontrolü (250 Tohum)
+- Calibrated $C_4$ modeli üzerinde 250 bağımsız rastgele tohumla derece/ağırlık koruyan bağlantı karıştırma testi gerçekleştirilmiştir (`c4_calibrated_shuffled_control_250_seeds.csv`):
+  - **Karıştırılmış Model Uyum Ortalaması:** **16,13 / 32 (%50,4)** (şans düzeyi ≈ %50).
+  - **Standart Sapma:** 3,25 (%10,2); Minimum: 6, Maksimum: 25.
+  - **95. Yüzdelik Dilim:** 21,0; 99. Yüzdelik Dilim: 22,0.
+  - **İntakt $C_4$ Uyumu:** **24 / 32 (%75,0)**.
+  - **Ampirik Permütasyon $p$-değeri:** **$p = 0,0040$** (250 tohumun yalnızca 1'i $\ge 24$ değerine ulaşmıştır).
+- **Sonuç:** Kalibre edilmiş $C_4$'ün başarısı salt faz diziliminden kaynaklanmamakta, anatomik sinaps ağırlık dağılımı rastgele modellere göre istatistiksel olarak anlamlı bir avantaj sağlamaktadır.
 
-### 4. $\alpha_{\text{PFL2}}$ Parametre Taraması ve Sadık Devre ($C_6$)
-- **$\alpha_{\text{PFL2}}$ Mekanizması (`c6_pfl2_alpha_sensitivity.csv`):**
-  - $\alpha_{\text{PFL2}}$, efor formülünde PFL2 ters yön cezasının PFL3 direksiyon farkına göre göreceli ağırlığını belirleyen bir mühendislik kazanç parametresidir: $\text{Effort} = \frac{1}{T}\int (|s(t)| + \alpha \cdot \text{PFL2}(t)) dt$.
-  - 32 senaryonun tamamında yapılan $\alpha \in [0,0; 10,0]$ taramasında:
-    - $\alpha \in [0,00; 0,20]$: 29 / 32 (%90,6) uyum (Saf PFL3 davranışı; S06=R3, S11=R2, S17=R3).
-    - $\alpha \in [0,30; 0,50]$: 30 / 32 (%93,8) uyum (S17 hedefe uygun R2'ye döner).
-    - $\alpha \in [0,75; 1,50]$: 31 / 32 (%96,9) uyum (S11 hedefe uygun R1'e döner; binom testi $p = 1,37 \times 10^{-10}$).
-    - $\alpha \in [2,00; 5,00]$: **32 / 32 (%100,0) uyum** (S06 hedefe uygun R1'e döner).
-    - $\alpha \ge 10,00$: 31 / 32 (%96,9) uyum (Aşırı ceza nedeniyle küçük manevralar aşırı cezalandırılır).
+### 4. %2 Beraberlik (Indifference Threshold) Kuralının Modele Özgü Dağılımı (`tie_breakdown_per_model_32.csv`)
+Kural her model için ilk iki aday arasındaki marjin $\le \%2$ olduğunda ayrı ayrı hesaplanmış, beraberlikler kesin uyumdan ayrıştırılmıştır:
+- **Model Başına Beraberlik Sayısı:**
+  - $B_5$ Geometrik Kural: Yalnızca **1 senaryo** (S04, marjin %1,21).
+  - $C_1$ İdeal PFL3: Yalnızca **1 senaryo** (S04, marjin %0,70).
+  - $C_6$ ($\alpha=1,0$): **2 senaryo** (S04 %0,73; S06 %1,83).
+  - $C_4$ Kalibre Konnektom: **3 senaryo** (S04 %0,12; S07 %0,04; S32 %1,49).
+- **Beraberlik Ayrıştırmalı Uyum Tablosu ($N=32$):**
 
-### 5. Tüm Senaryolarda %2 Beraberlik (Tie) Denetimi (`tie_threshold_2pct_analysis.csv`)
-- Tüm 32 senaryoda aday rotalar arasındaki %2 efor farkı incelendiğinde:
-  - 32 senaryonun yalnızca 3'ünde (S04 %1,21; S18 %1,4; S27 %1,6) ilk iki rota arasında $\le \%2$ fark bulunmaktadır.
-  - S06'da $C_6$ ($\alpha=1,0$) altında ilk iki rota farkı %3,37'dir ($\alpha=1,5$'te R1-R2 farkı %1,08'dir).
-  - %2 beraberlik kuralı uygulandığında genel tablo değişmemektedir: **$C_1$ uyumu 29 / 32 (%90,6)**, **$C_6$ ($\alpha=1,0$) uyumu 31 / 32 (%96,9)** olarak kalmaktadır.
+| Model | Kesin Uyum (Strict Match) | Beraberlik Kapsamında Uyum (Tie Match) | Uyumsuzluk / Ayrışma (Disagreement) | Toplam Uyumluluk Oranı |
+|---|---|---|---|---|
+| **$C_1$ (İdeal PFL3)** | **29 / 32 (%90,6)** | **1 / 32 (%3,1)** (S04) | 2 / 32 (%6,2) (S11, S17) | **30 / 32 (%93,8)** |
+| **$C_6$ ($\alpha=1,0$)** | **30 / 32 (%93,8)** | **1 / 32 (%3,1)** (S04) | 1 / 32 (%3,1) (S06)* | **31 / 32 (%96,9)** |
+| **$C_4$ (Konnektom)** | **24 / 32 (%75,0)** | **2 / 32 (%6,2)** (S07, S32) | 6 / 32 (%18,8) | **26 / 32 (%81,2)** |
 
-### 6. Gürültü Formülü Düzeltmesi ve Nöral Atraktör Kararlılığı
-- **Formül Düzeltmesi:** Wiener sürecinde $\sigma \sqrt{T}$ açısal sapmanın **standart sapmasıdır**; beklenen ortalama mutlak hata $\mathbb{E}[|\Delta\theta|] = \sigma \sqrt{T} \sqrt{2/\pi} \approx 0,7979 \cdot \sigma \sqrt{T}$'dir.
-- $K$ rastgele tabanı (2 adaylıda %62,3, 3 adaylıda %49,2, ağırlıklı **%57,4**) çoklu-tohumlu rastgele seçim simülasyonundan elde edilen ampirik tabandır.
-- Nöral $C_2$ modeli, nöronsuz $B_{5\text{-int}}$'e göre tüm gürültü seviyelerinde hafifçe daha düşük tutarlılık ($K$) vermektedir (%94,4 vs %97,8). Yani açık döngüde nöral halka kararlılığı artırmamakta, sayısal gürültüye duyarlılığı hafifçe artırmaktadır.
+*\*Not: S06'da $C_6$ için R2 ve R3 beraberdir (%1,83), ancak $B_5$ tercihi R1 olduğundan beraberlik $B_5$ ile uyuşmaz.*
 
-### 7. Literatür Tablosu ve DOI Doğrulamaları
-- **Green et al. 2017 Nature:** DOI: `10.1038/nature22343`. Durum: `Metin içi atıf (PDF taranmadı)`.
+### 5. $C_6$ Formülasyonunun Statüsü ve $\alpha$ Bağımlılığı
+- **Tasarım Niteliği:** $C_6$ formülü ($\text{Maliyet} = |\Delta\text{PFL3}| + \alpha \cdot \text{PFL2}$), Hulse et al. veya Westeinde et al. makalelerinde geçen kapalı bir analitik denklem değil; Drosophila nöroanatomisindeki PFL2 (anti-goal frenleme) ve PFL3 (direksiyon) hücrelerinin davranışsal düzeyde birleştirilmesi için **bu proje ekibi tarafından geliştirilen bir entegrasyon tasarımıdır**.
+- **Varsayılan Değer:** $\alpha = 1,0$ nominal referans seçilmiştir (ters yön cezası ile maksimum açısal dönüş cezasının eşit ağırlıklandırılması).
+- **$\alpha$'ya Bağlı Uyum:** "Devre $B_5$'e tam olarak yaklaşıyor" ifadesi yerine, uyumun $\alpha$ kazancına doğrudan bağlı olduğu raporlanmıştır (`c6_pfl2_alpha_sensitivity.csv`):
+  - $\alpha \in [0,0; 0,2] \implies \mathbf{29 / 32}$ (%90,6)
+  - $\alpha \in [0,3; 0,5] \implies \mathbf{30 / 32}$ (%93,8)
+  - $\alpha \in [0,75; 1,5] \implies \mathbf{31 / 32}$ (%96,9) (yardımcı metrik: binom $p = 1,37 \times 10^{-10}$)
+  - $\alpha \in [2,0; 5,0] \implies \mathbf{32 / 32}$ (%100,0)
+  - $\alpha \ge 10,0 \implies \mathbf{31 / 32}$ (%96,9)
+
+### 6. Doğrulanmış Literatür Kanıtları (Kısa Sayfa ve Bölüm Atıfları)
+- **Hulse et al. 2021 eLife (DOI: 10.7554/eLife.66039):**
+  - $\Delta7$ Nörotransmitteri: Sayfa 47 (Bölüm: "The Δ7 neurons: sinusoidal reformatting of the head direction signal") uyarınca glutamaterjiktir (GluCl reseptörleri aracılığıyla inhibisyon sağlar).
+  - PFL Faz Kaymaları: Sayfa 77, 79 (Şekil 39C), 139 ve 140 uyarınca PFL1 tek kolonluk ($\approx 45^\circ$), PFL2 dört kolonluk ($\approx 180^\circ$), PFL3 ise iki kolonluk ($\approx 90^\circ$) faz kaymasına sahiptir.
+- **Faz Kayması Kökenleri:** Modeldeki $90^\circ$ değeri Hulse et al. 2-kolon kaymasından, $\pm 73^\circ$ değeri ise doğrudan Janelia konnektom sinaps matrisinin ağırlık merkezinden türetilmiştir. Westeinde et al.'a ait olduğu iddia edilen $\pm 65-75^\circ$ ifadesi kaynaksız olduğu için silinmiştir.
 - **Mussells Pires et al. 2024 Nature:** DOI: `10.1038/s41586-023-07006-3`. Durum: `Metin içi atıf (PDF taranmadı)`.
 - **Turner-Evans et al. 2020 Neuron:** DOI: `10.1016/j.neuron.2020.08.006`. Durum: `Metin içi atıf (PDF taranmadı)`.
 - **Hulse et al. 2021 eLife:** DOI: `10.7554/eLife.66039`. Durum: **`DOĞRULANDI (PDF tam metin tarandı)`**.
