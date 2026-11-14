@@ -2,8 +2,8 @@
 OpenRouteService API Integration Module
 Drosophila-Inspired Sustainable Route Selection Project
 
-Provides route alternatives, step-level geometry/bearings, speed-dependent CO2
-emissions, and baseline identification for bio-inspired route selection.
+Provides route alternatives, step-level geometry/bearings, clearly labelled CO2
+estimates, and baseline identification for bio-inspired route selection.
 """
 
 import os
@@ -63,12 +63,31 @@ class OpenRouteServiceClient:
         "phev_combined_wltp": 0.0396,          # PHEV combined WLTP (39.6 g/km)
     }
 
-    # Speed-dependent emission curve lookup bins
-    # [STATUS: ASSUMPTION / PLACEHOLDER - Pending IE1 formal table from Industrial Engineering]
-    # WARNING: These specific multipliers are a synthetic modeling assumption representing
-    # a qualitative U-curve (high at low stop-and-go speed, lower at steady 50-80 km/h,
-    # higher at >100 km/h). They are NOT yet verified against an official COPERT 5 or
-    # EMEP/EEA dataset extract. Must be replaced once IE1 delivers the certified curve table.
+    # EMEP/EEA Guidebook 2023, Update 2026, Table 3-12 (Tier 1):
+    # ultimate CO2 in kg per kg of fuel. These factors do NOT provide fuel
+    # consumption; route emissions still need fuel mass by step.
+    EEA_TIER1_CO2_KG_PER_KG_FUEL = {
+        "petrol": 3.168,
+        "diesel": 3.180,
+        "lpg": 3.031,
+        "cng": 2.749,
+        "lng": 2.749,
+        "e5": 3.063,
+        "e10": 2.964,
+        "e85": 2.026,
+        "etbe11": 3.094,
+        "etbe22": 3.021,
+    }
+    EEA_TIER1_SOURCE = (
+        "EMEP/EEA air pollutant emission inventory guidebook 2023, Update 2026, "
+        "1.A.3.b.i-iv, Table 3-12 (Tier 1 fuel CO2 factors); "
+        "https://copert.emisia.com/wp-content/uploads/2026/09/1.A.3.b.i-iv-Road-transport-June-2026.pdf"
+    )
+    EEA_TIER1_VERSION = "EMEP_EEA_2023_Update_2026_Tier1_Table_3-12"
+
+    # Legacy project-only speed proxy. It is NOT a COPERT or EMEP/EEA curve.
+    # Retained only for backward compatibility until IE1 supplies a vehicle/fuel
+    # consumption model that can be used with the official fuel-based factors.
     SPEED_EMISSION_MULTIPLIERS = [
         (10, 1.70),   # 0 - 10 km/h: congested urban / idling [ASSUMPTION]
         (20, 1.35),   # 10 - 20 km/h: dense urban traffic [ASSUMPTION]
@@ -199,7 +218,7 @@ class OpenRouteServiceClient:
 
     @classmethod
     def get_speed_multiplier(cls, speed_kmh: float) -> float:
-        """Return emission multiplier based on average travel speed (COPERT/EMEP-EEA curve)."""
+        """Return the legacy project speed multiplier (not an official COPERT curve)."""
         if speed_kmh <= 0:
             return 1.70  # idling / stopped
         for max_speed, mult in cls.SPEED_EMISSION_MULTIPLIERS:
@@ -213,12 +232,28 @@ class OpenRouteServiceClient:
         distance_km: float,
         duration_sec: float,
         vehicle_type: str = "passenger_car_default",
-        use_speed_dependent: bool = True
+        use_speed_dependent: bool = False,
+        fuel_consumption_kg: Optional[float] = None,
+        fuel: Optional[str] = None,
     ) -> float:
         """
-        Calculate CO2 emissions for an individual step using either a speed-dependent
-        curve (I1 fix) or a flat distance multiplier.
+        Calculate step CO2.
+
+        When fuel mass and fuel type are supplied, use the official EMEP/EEA
+        Tier 1 fuel-carbon factor. Otherwise retain the old per-km estimate;
+        its optional speed multiplier is a project placeholder, not COPERT.
         """
+        if fuel_consumption_kg is not None:
+            if fuel is None or fuel.lower() not in cls.EEA_TIER1_CO2_KG_PER_KG_FUEL:
+                raise ValueError(
+                    "A supported fuel is required with fuel_consumption_kg. "
+                    f"Valid fuels: {list(cls.EEA_TIER1_CO2_KG_PER_KG_FUEL)}"
+                )
+            if fuel_consumption_kg < 0:
+                raise ValueError("fuel_consumption_kg cannot be negative")
+            factor = cls.EEA_TIER1_CO2_KG_PER_KG_FUEL[fuel.lower()]
+            return round(fuel_consumption_kg * factor, 4)
+
         if vehicle_type not in cls.EMISSION_FACTORS:
             raise ValueError(
                 f"Unknown vehicle_type '{vehicle_type}'. Valid types: {list(cls.EMISSION_FACTORS.keys())}"
@@ -239,7 +274,7 @@ class OpenRouteServiceClient:
         origin_name: str = "Origin",
         destination_name: str = "Destination",
         vehicle_type: str = "passenger_car_default",
-        use_speed_dependent_co2: bool = True
+        use_speed_dependent_co2: bool = False
     ) -> List[Dict[str, Any]]:
         """
         Parse raw ORS GeoJSON into structured dictionaries containing step-level
@@ -277,6 +312,23 @@ class OpenRouteServiceClient:
             parsed_steps = []
             total_step_co2 = 0.0
 
+            source_steps = [
+                step
+                for seg in segments
+                for step in seg.get("steps", [])
+            ]
+            fuel_data_flags = [step.get("fuel_consumption_kg") is not None for step in source_steps]
+            if any(fuel_data_flags) and not all(fuel_data_flags):
+                raise ValueError(
+                    f"Route {route_id} has fuel consumption for only some steps. "
+                    "Provide fuel mass and fuel type for every step, or none."
+                )
+            use_official_fuel_method = bool(fuel_data_flags) and all(fuel_data_flags)
+            if use_official_fuel_method and any(not step.get("fuel") for step in source_steps):
+                raise ValueError(
+                    f"Route {route_id} has fuel consumption but is missing fuel type on a step."
+                )
+
             if segments:
                 for seg in segments:
                     for step_idx, step in enumerate(seg.get("steps", [])):
@@ -307,11 +359,14 @@ class OpenRouteServiceClient:
                         )
 
                         # Speed-dependent CO2 per step (I1)
+                        step_fuel_kg = step.get("fuel_consumption_kg")
                         step_co2 = self.calculate_step_co2(
                             distance_km=step_dist_km,
                             duration_sec=step_dur_sec,
                             vehicle_type=vehicle_type,
-                            use_speed_dependent=use_speed_dependent_co2
+                            use_speed_dependent=use_speed_dependent_co2,
+                            fuel_consumption_kg=step_fuel_kg,
+                            fuel=step.get("fuel"),
                         )
                         total_step_co2 += step_co2
 
@@ -328,6 +383,13 @@ class OpenRouteServiceClient:
                             "heading_deg": step_heading_deg,            # theta_i
                             "goal_bearing_deg": step_goal_bearing_deg,  # g_i
                             "estimated_co2_kg": step_co2,
+                            "co2_method": (
+                                self.EEA_TIER1_VERSION
+                                if step_fuel_kg is not None
+                                else "legacy_project_speed_proxy_v0"
+                                if use_speed_dependent_co2
+                                else "COM_2024_per_km_factor_proxy"
+                            ),
                             "step_coords_count": len(step_coords)
                         })
 
@@ -353,7 +415,18 @@ class OpenRouteServiceClient:
                 "retrieved_at": retrieved_at,
                 "data_source": "OpenRouteService (OpenStreetMap)",
                 "vehicle_profile": vehicle_type,
-                "co2_model": "COPERT/EMEP-EEA speed-dependent" if use_speed_dependent_co2 else "flat COM(2024) 122"
+                "co2_model": (
+                    self.EEA_TIER1_VERSION
+                    if use_official_fuel_method
+                    else "legacy_project_speed_proxy_v0"
+                    if use_speed_dependent_co2
+                    else "COM_2024_per_km_factor_proxy"
+                ),
+                "co2_source": (
+                    self.EEA_TIER1_SOURCE
+                    if use_official_fuel_method
+                    else "Project proxy; not COPERT/EMEP-EEA speed-dependent output"
+                ),
             })
 
         return parsed_routes
@@ -367,7 +440,7 @@ class OpenRouteServiceClient:
         vehicle_type: str = "passenger_car_default",
         weight_factor: float = 1.4,
         share_factor: float = 0.5,
-        use_speed_dependent_co2: bool = True,
+        use_speed_dependent_co2: bool = False,
         dedup_threshold: float = 0.01
     ) -> List[Dict[str, Any]]:
         """

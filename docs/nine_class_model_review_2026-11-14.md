@@ -1,5 +1,7 @@
 # Dokuz sınıflı model: ilk bütünleştirme ve etki karşılaştırması
 
+> **Tarihsel rate-level prototip raporu — mevcut M2 LIF SNN değildir.** Bu dosyadaki sayılar, mimari açıklamalar ve sınıf çıkarma sonuçları eski prototipe aittir. Güncel uygulanmış model için [`nine_class_snn_review_2026-11-14.md`](nine_class_snn_review_2026-11-14.md) dosyasına bakın.
+
 **Tarih:** 14 Kasım 2026  
 **Durum:** Keşif amaçlı birleşik model; nihai biyolojik/SNN doğrulaması değildir.
 

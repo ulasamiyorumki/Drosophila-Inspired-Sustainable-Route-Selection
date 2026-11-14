@@ -3,6 +3,8 @@
 **Date:** 14 November 2026  
 **Scope:** Config 3a biological angle mapping for the C4 connectome model. This note documents source evidence, the `male-cns:v1.0` audit outputs, and model assumptions; it does not change the mapping or run a benchmark.
 
+> **Historical M1/C4 audit, not M2 validation.** The Config 3a angle map and Gate 1 status below refer to the former C4 connectome model. Current M2 has its own `phase_offset_deg=45` engineering assumption and does not load the Config 3a connectome map. The 3D EB analysis therefore must not be cited as biological validation of M2's complete computation or route choices. Any further biological interpretation remains with the Biology/MBG review.
+
 ## 1. Direct Literature Evidence
 
 ### Hulse et al. (2021), eLife, Figure 16

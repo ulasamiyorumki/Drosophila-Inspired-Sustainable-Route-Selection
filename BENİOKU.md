@@ -1,5 +1,7 @@
 # Drosophila İlhamlı Sürdürülebilir Rota Seçimi
 
+> **Güncel uygulama notu (14 Kasım 2026):** Bu README'nin 1–16. bölümleri başlangıç proje tasarımını anlatır; içindeki rota maliyetlerini kullanan MVP ve “önerilen mimari” bölümleri mevcut uygulamanın birebir tarifi değildir. Çalışan prototip M2-v2'dir: dokuz adlandırılmış nöron sınıfı hesaplanır, ancak hΔB rota kararına bağlanmadığı için karar yolu sekiz sınıftır. Model, rota adımlarının yön/varış yönü girdilerini LIF devresinden geçirip süreyle ağırlıklandırılmış sağ-sol DNa02 çıktı farkı en düşük olan rotayı seçer. Mesafe ve CO₂ karar skorunda kullanılmaz; süre yalnızca adım skorlarını ağırlıklandırır. M2 keşif amaçlı bir mühendislik soyutlamasıdır ve biyolojik olarak doğrulanmış değildir. Güncel ayrıntı: [`docs/nine_class_snn_review_2026-11-14.md`](docs/nine_class_snn_review_2026-11-14.md); M2 varsayımları: [`Mapping Tablosu/Drosophila_Mapping_ve_Minimum_SNN.xlsx`](Mapping%20Tablosu/Drosophila_Mapping_ve_Minimum_SNN.xlsx).
+
 Meyve sineği (*Drosophila melanogaster*) navigasyon mekanizmalarından ilham alan hesaplamalı bir rota seçimi modeli geliştirmeyi amaçlayan disiplinlerarası bir mühendislik tasarım projesi.
 
 ## 1. Proje Özeti
@@ -162,7 +164,7 @@ Sistem; biyolojik araştırma, sinir devresi eşlemesi, hesaplamalı modelleme, 
 Biyolojik araştırma ve sinir devresi eşlemesi hesaplamalı modelin geliştirilmesine yön verecektir. Rota veri seti ise modelin değerlendireceği alternatifleri sağlayacaktır.
 Rota bilgilerinin SNN'ye nasıl aktarılacağı, biyolojik mekanizmalar ve kullanılabilir veriler incelendikten sonra kesinleştirilecektir.
 Modelin çıktısının seçilmiş bir rotaya nasıl dönüştürüleceği açık bir mühendislik eşlemesiyle tanımlanmalıdır. Bu eşleme, biyolojik kanıtlardan ayrı olarak belgelenmelidir.
-Mesafe, seyahat süresi ve tahmini CO₂ emisyonları, rota seçimi tamamlandıktan sonra sonucu değerlendirmek için kullanılacaktır. Bu ölçütler, SNN'nin belirli bir sonucu tercih etmesini zorunlu kılan ağırlıklı bir amaç fonksiyonunda birleştirilmeyecektir.
+Mesafe ve tahmini CO₂ emisyonu rota seçildikten sonra değerlendirme ölçütüdür. Güncel M2’de adım süresi, rota boyunca hesaplanan sinirsel çıktıları ağırlıklandırır; model süreyi en aza indirmeye çalışmaz. M2 karar puanında mesafe ve CO₂ hedefi yoktur.
 7. Önerilen İş Akışı
 Aşama 1 — Biyolojik Araştırma
 Drosophila'nın navigasyon davranışı, yön temsil mekanizmaları, duyusal bilgi, yol entegrasyonu ve ilgili sinir devreleri araştırılacaktır.

@@ -91,6 +91,8 @@ If the folder already exists, do not run `git clone` again. Open the existing fo
 
 The project evaluates a Drosophila-inspired route-selection model against conventional route-selection methods. Do not assume the model will automatically outperform them. Distance, estimated travel time, and estimated CO₂ are evaluation measures; estimated emissions must not be described as measured values.
 
+**Current implementation:** M2-v2 is the active exploratory LIF SNN; the M1/C1–C7 material in the main README and older experiment documents is historical. Read the current implementation summary in `docs/nine_class_snn_review_2026-11-14.md` and the M2 parameter ledger in the `Assumptions` tab of `Mapping Tablosu/Drosophila_Mapping_ve_Minimum_SNN.xlsx`. M2 runs through `Source/Model/m2_nine_class_snn.py`; each `select_route()` call records the run and candidate results in `Source/Database/route_selection.sqlite3`.
+
 ---
 
 ## 5. Get the latest changes with `git pull`

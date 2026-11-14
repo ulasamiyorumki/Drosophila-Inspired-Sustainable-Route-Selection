@@ -2,6 +2,10 @@
 
 An interdisciplinary engineering design project that aims to develop a computational route-selection model inspired by the navigation mechanisms of *Drosophila melanogaster* (fruit fly).
 
+> **Current implementation (14 Nov 2026):** The active prototype is **M2-v2**, a deterministic LIF spiking-network abstraction with nine named neuron-class populations; hΔB is recorded in a parallel branch and does not affect the decision, so the decision path contains eight classes. It evaluates each provided route from step heading, destination bearing, and turn inputs, then selects the route with the lowest duration-weighted left/right DNa02 output difference. Distance and CO₂ do not enter this score; duration weights the step outputs. M2 is exploratory and biologically unvalidated. Sections 1–16 below are the initial project specification; Sections 17–18 are **historical M1/C4 audit material**, not current M2 documentation. For current M2 behavior, see [`docs/nine_class_snn_review_2026-11-14.md`](docs/nine_class_snn_review_2026-11-14.md), [`docs/m2_version_history_and_sensitivity.md`](docs/m2_version_history_and_sensitivity.md), and the [assumptions workbook](Mapping%20Tablosu/Drosophila_Mapping_ve_Minimum_SNN.xlsx).
+
+Current team task descriptions and dependencies are in [`docs/team_tasks.md`](docs/team_tasks.md).
+
 ## 1. Project Overview
 
 Route selection is a decision-making problem that may involve several criteria. The shortest route is not always the fastest, and the fastest route may not have the lowest estimated CO₂ emissions.
@@ -149,7 +153,11 @@ The system will consist of biological research, neural circuit mapping, computat
 Biological research and neural circuit mapping will inform the computational model. The route dataset will provide the alternatives evaluated by the model.
 The specific method used to connect route information to the SNN will be defined after examining the biological mechanisms and available data.
 The model's output must be translated into a route-selection decision through an explicit engineering mapping. This mapping will be documented separately from the biological evidence.
-Distance, travel time, and estimated CO₂ emissions will be used to evaluate the selected route after the decision has been made. These metrics will not be combined into a weighted objective that forces the SNN to favor a particular outcome.
+Distance and estimated CO₂ emissions will be used to evaluate the selected route after the decision. In current M2, step duration weights the neural output accumulated along a route; it is not a cost that the model tries to minimize. No distance or CO₂ objective is used in the M2 score.
+
+### M2 Run History
+
+Each M2 route-selection attempt is recorded in `Source/Database/route_selection.sqlite3`. The `test_runs` table stores when a run started and finished, its status, selected route, model/configuration hashes, and settings. The `test_results` table stores one row per candidate route, including its input snapshot, score, and whether it was selected. The database is created automatically the first time `select_route()` runs; failed runs and runs that cannot make a decision are also recorded.
 
 7. Proposed Workflow
 Stage 1 — Biological Research
@@ -247,7 +255,7 @@ Specific biological functions and connections will be attributed to their source
 8.3. Road Route Data
 Alternative road routes (geometry, distance, and estimated travel time) are fetched via the **OpenRouteService (ORS)** API using OpenStreetMap road network data under a unified batch timestamp stored in the standard **`retrieved_at`** field. Segment and route speeds are **not fetched directly from ORS**; they are **step-derived speeds** computed from each step's distance and duration (not measured or live traffic speeds).
 8.4. CO₂ Emission Estimation
-CO₂ emissions are **not fetched from the routing API**; instead, they are estimated post-hoc using the project's speed-dependent emission curve applied identically to the distance and step-derived speed attributes of each candidate route. The current speed-dependent emission curve remains tagged as a **provisional assumption** pending official Industrial Engineering tables (IE1 / COPERT), and its exact identifier/version (`emission_curve_version`) must be logged in every scenario manifest for reproducibility.
+CO₂ emissions are **not fetched from the routing API**. By default, the code reports a flat per-kilometre estimate; the older speed multiplier is still available only as a clearly labelled project assumption and is **not an official COPERT curve**. An official EMEP/EEA Tier 1 calculation is now available when fuel type and fuel mass are supplied for every route step. ORS does not provide fuel consumption, so route-specific official CO₂ values still require the Industrial Engineering team to provide a chosen vehicle/fuel profile and a documented fuel-consumption-by-speed table. Record the CO₂ method and source version with each route dataset.
 9. Performance Metrics
 The following metrics will be used to evaluate route-selection outcomes.
 Metric	Unit	Purpose
@@ -394,7 +402,9 @@ The main contribution is the experimental investigation of the following questio
 - Which aspects of the model's behavior can be explained by the selected neural circuit and the engineering assumptions?
 The project prioritizes a feasible and interpretable engineering design rather than a complete simulation of the biological brain.
 
-## 17. Implemented Architecture, Parameter Registry, and Audited Benchmark Results (T0–T11)
+## 17. Historical M1/C4 Architecture, Parameter Registry, and Exploratory Results (T0–T11; not the current model)
+
+> **Historical record:** This section describes the former M1/C1–C7 project state. Its model files and benchmark artifacts are no longer in the active source tree. Keep these results as historical exploratory records; do not use them to describe or evaluate current M2-v2. Current M2 implementation and its prior exploratory findings are documented in `docs/nine_class_snn_review_2026-11-14.md` and `docs/m2_version_history_and_sensitivity.md`.
 
 ### 17.1. Model Architecture and Grounding
 - **Primary Model ($M_1$):** Central Complex (CX) steering circuit (E-PG heading bump + FC2 allocentric goal -> PFL3 L/R steering cells) implemented both as continuous rate and full Leaky Integrate-and-Fire (LIF) SNN (`Source/Model/m1_cx_spiking.py`).
@@ -502,7 +512,9 @@ S06 depends on $\alpha$: at 1.0 the model chooses R3 and its best-versus-second 
 #### 7. Exploratory Assessment of $C_7$ Congruence Readout
 - Designated as **`Exploratory`**. $C_7$ highway distance share (35.82%) is nearly identical to $B_5$ (35.83%), reflecting turn-count reduction rather than dedicated highway optimization.
 
-## 18. Held-Out Validation Gate & Execution Protocol (`H01–H20`)
+## 18. Archived M1 Held-Out Validation Gate & Execution Protocol (`H01–H20`)
+
+> **Not the active M2 evaluation gate.** The protocol below was written for the former M1/C1–C7 model and refers to deleted M1 files. H01–H20 were subsequently used in project work and are not an unseen test set for M2. Do not run this archived protocol for M2. A future M2 evaluation needs a newly defined, unseen scenario cohort and a protocol frozen before its results are inspected.
 
 > **Strict Agent & Execution Policy:** Do **NOT** modify `Source/Model/config/m1_parameters.json`, Config 3a PB angles, connectome weights, $\alpha$ values, or `t10_summary_32_scenarios.csv`. Held-out execution is strictly blocked until both Gate 1 and Gate 2 pass 100%.
 

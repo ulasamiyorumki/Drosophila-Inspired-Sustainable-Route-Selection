@@ -17,6 +17,8 @@ M2-v1’in önceki kaynak dosyası Git’te izlenmediği ve mevcut olmadığı i
 
 Sürüm dosyaları ve SHA-256 değerleri [`m2_version_history.json`](../Source/Model/versions/m2_version_history.json) içinde kayıtlıdır. Çalıştırılabilir M2-v2 arşiv kodu SHA-256: `4976ae5ef2fa8399f02a32b845c61801cd8d38fcf508a0f917de2d60404bede0`. Parametre kaydı SHA-256: `25b08ebe301240656aa11f2875983d3a6f894c4035087f8fc0391c35e1997c12`. Ham koşu manifestleri yukarıdaki geri alma arşivindedir.
 
+Aktif giriş dosyası [`m2_nine_class_snn.py`](../Source/Model/m2_nine_class_snn.py) aynı v2 karar dinamiğini kullanır; depo yolu çözümlemesi günceldir ve `select_route()` çağrılarını SQLite’a kaydeder. Aktif dosyanın SHA-256’sı `f184d9671269a0eced2f023cca2bf8010665307a77d353da9a6db3f8351c196c`; bu ilişki `m2_version_history.json` içinde de kayıtlıdır. Dondurulmuş dosya kopyası tarihsel sürüm kaydıdır; çalıştırmalarda aktif giriş dosyası kullanılır.
+
 ## male-cns kenar doğrulaması
 
 14 Kasım 2026 tarihli `male-cns:v1.0` sorgusu bu üç kenarı da buldu:

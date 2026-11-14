@@ -1,5 +1,7 @@
 # Modelleme Varsayımları, Parametre Kütüğü ve Sınırlar (Modeling Assumptions, Parameter Registry, and Limitations)
 
+> **Tarihsel M1/C1–C7 dokümanı — güncel M2 mimarisi değildir.** Aşağıdaki M1 devresi, parametreler ve sonuçlar eski çalışmanın denetim kaydı olarak korunmuştur. Güncel çalışan model M2-v2'dir. Güncel devre ve sade açıklama için `docs/nine_class_snn_review_2026-11-14.md`, tek tek varsayımlar için `Mapping Tablosu/Drosophila_Mapping_ve_Minimum_SNN.xlsx` içindeki `Assumptions` sayfasına bakın.
+
 > **Proje Sahibi ve Bilimsel Kural İlkesi:** 
 > - Birincil modelimiz (**M1**), *Drosophila melanogaster* merkezi kompleks (CX) yönelim–hedef direksiyon devresinden (**E-PG + FC2 → PFL3 L/R**) esinlenen ve kısıtlanan hesaplamalı bir SNN modelidir. 
 > - **Modelin doğası:** "Meyve sinekleri karayolu rotası seçer" şeklinde bir iddiada bulunulmaz; biyolojik pusula ve hedef takip ilkelerinin insan karayolu rota seçimi problemine aktarıldığı açıkça beyan edilir.

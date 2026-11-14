@@ -11,5 +11,10 @@
     "Source/Model/versions/m2_v2_assumptions_frozen.json": "25b08ebe301240656aa11f2875983d3a6f894c4035087f8fc0391c35e1997c12"
   },
   "v1_sha256": "f3ddb71690fab66df438cac9304355efe78815b6668fce238df941a8e7e46944",
-  "parameter_sensitivity_outputs": "Raw sensitivity and benchmark files were removed from the active project folder on 2026-11-14 and preserved in the external M2_project_cleanup_backup_2026-11-14.tar.gz archive; interpreted summaries remain in docs/m2_version_history_and_sensitivity.md and docs/m2_dna03_gain_comparison.md"
+  "parameter_sensitivity_outputs": "Raw sensitivity and benchmark files were removed from the active project folder on 2026-11-14 and preserved in the external M2_project_cleanup_backup_2026-11-14.tar.gz archive; interpreted summaries remain in docs/m2_version_history_and_sensitivity.md and docs/m2_dna03_gain_comparison.md",
+  "active_entrypoint": {
+    "path": "Source/Model/m2_nine_class_snn.py",
+    "sha256": "f184d9671269a0eced2f023cca2bf8010665307a77d353da9a6db3f8351c196c",
+    "relationship_to_frozen_v2": "Same M2-v2 decision dynamics; active entrypoint adjusts repository root resolution and adds SQLite run/result recording. Frozen snapshot remains unchanged."
+  }
 }

@@ -289,13 +289,58 @@ class EightClassDecisionPathSNN:
         }
 
     def select_route(self, routes: list[dict[str, Any]]) -> tuple[str | None, dict[str, float]]:
+        # Import here so the simulation can still be used without initializing
+        # the database until a route-selection run is actually requested.
+        import sys
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from Source.Database.sqlite_store import finish_test_run, start_test_run
+
+        run_id = start_test_run(
+            model_name=f"M2-v2 — {MODEL_LABEL}",
+            route_records=routes,
+            model_settings={
+                "enabled_classes": sorted(self.enabled),
+                "model_label": MODEL_LABEL,
+            },
+            model_file=Path(__file__).resolve(),
+            config_file=PARAMS_FILE,
+        )
         scored = []
-        for route in routes:
-            result = self.evaluate_route(route)
-            if result["ready"]:
-                scored.append((float(result["score"]), str(route["route_id"])))
+        model_results = []
+        try:
+            for route in routes:
+                result = self.evaluate_route(route)
+                model_results.append(result)
+                if result["ready"]:
+                    scored.append((float(result["score"]), str(route["route_id"])))
+        except Exception as exc:
+            finish_test_run(
+                run_id,
+                route_records=routes,
+                model_results=model_results,
+                selected_route_id=None,
+                status="error",
+                error_message=f"{type(exc).__name__}: {exc}",
+            )
+            raise
         if not scored:
+            finish_test_run(
+                run_id,
+                route_records=routes,
+                model_results=model_results,
+                selected_route_id=None,
+                status="no_decision",
+            )
             return None, {}
         scored.sort(key=lambda item: (item[0], item[1]))
-        return scored[0][1], {route_id: score for score, route_id in scored}
+        selected_route_id = scored[0][1]
+        finish_test_run(
+            run_id,
+            route_records=routes,
+            model_results=model_results,
+            selected_route_id=selected_route_id,
+            status="completed",
+        )
+        return selected_route_id, {route_id: score for score, route_id in scored}
 

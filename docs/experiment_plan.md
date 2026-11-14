@@ -1,5 +1,7 @@
 # Experiment Plan and Ablation Protocol
 
+> **Archived M1 experiment plan — not the current M2 protocol.** This 4 Nov 2026 plan specifies M1 variants (C1–C7), a now-removed scenario set, and noise/ablation tests. It is retained as a historical preregistration record and must not be treated as instructions to run the current M2 model. Current M2 implementation and its previously reported exploratory analyses are summarized in [`nine_class_snn_review_2026-11-14.md`](nine_class_snn_review_2026-11-14.md) and [`m2_version_history_and_sensitivity.md`](m2_version_history_and_sensitivity.md). Any future M2 evaluation requires a separate protocol fixed before a new unseen cohort is inspected.
+
 **Project:** Drosophila-Inspired Sustainable Route Selection  
 **Document ID:** `docs/experiment_plan.md`  
 **Date:** 2026-11-04  

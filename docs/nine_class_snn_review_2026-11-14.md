@@ -28,7 +28,7 @@ DNa03, Westeinde et al. devre şemasına uygun olarak nihai bağımsız motor ç
 
 - Dokuz sınıfın her biri spike üreten LIF hücre nüfusu olarak kuruldu. E-PG, FC2, PFL3 ve PFL2 nüfusları 16 yön sütununda; P-EN iki dönüş yönünde; DNa02 ve DNa03 sağ-sol çıktı nüfusları olarak temsil ediliyor.
 - ORS rota adımlarındaki yön ve varış noktası yönü, modele sabit girdi olur. Her adım için 120 ms’lik bir sinirsel yanıt penceresi simüle edilir. Adım süresi yalnızca rota puanını ağırlıklandırır.
-- Sağ-sol yönlendirme çıktılarının süreye göre ağırlıklı farkı hesaplanır. En düşük farkı üreten rota seçilir. Mesafe, süre ve CO₂ bu kararı yönlendirmez; seçimin ardından değerlendirme ölçütleri olarak kalır.
+- Sağ-sol yönlendirme çıktılarının süreye göre ağırlıklı farkı hesaplanır. En düşük farkı üreten rota seçilir. Süre, adım çıktılarını ağırlıklandırır ama model süreyi en aza indirmeye çalışmaz; mesafe ve CO₂ seçim skoruna girmez ve seçim sonrasında değerlendirme ölçütü olarak raporlanabilir.
 - Her yeni sınıf birer birer etkinleştirilir. Ek olarak, dokuzlu ağdan bir sınıf çıkarılarak o sınıfın katkısı kontrol edilir. Sürüm geçmişi ve duyarlılık kontrolü [`m2_version_history_and_sensitivity.md`](m2_version_history_and_sensitivity.md) içindedir.
 
 ## S01–S32’de görülen ilk sonuç
