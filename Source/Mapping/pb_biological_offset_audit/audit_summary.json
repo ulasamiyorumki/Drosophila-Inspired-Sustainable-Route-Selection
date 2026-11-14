@@ -1,0 +1,283 @@
+{
+  "dataset": "male-cns:v1.0",
+  "query_time_utc": "2026-11-14T11:22:07.009997+00:00",
+  "interpretation_warning": "Synapse counts and functional P1/P2/P3/P6 fit do not establish the biological phase map. The exact EPG-to-EB wedge order needs anatomical confirmation.",
+  "cell_type_inventory": [
+    {
+      "type": "DNa02",
+      "neuron_count": 2,
+      "example_instances": [
+        "DNa02_R",
+        "DNa02_L"
+      ]
+    },
+    {
+      "type": "DNa03",
+      "neuron_count": 2,
+      "example_instances": [
+        "DNa03_L",
+        "DNa03_R"
+      ]
+    },
+    {
+      "type": "Delta7",
+      "neuron_count": 42,
+      "example_instances": [
+        "Delta7(PB15)_L1L9R8_R",
+        "Delta7(PB15)_L8R1R9_L",
+        "Delta7(PB15)_L6R4_L",
+        "Delta7(PB15)_L4R5_R",
+        "Delta7(PB15)_L2R7_R"
+      ]
+    },
+    {
+      "type": "EPG",
+      "neuron_count": 46,
+      "example_instances": [
+        "EPG(PB08)_L3",
+        "EPG(PB08)_L5",
+        "EPG(PB08)_R3",
+        "EPG(PB08)_R7",
+        "EPG(PB08)_L2"
+      ]
+    },
+    {
+      "type": "EPGt",
+      "neuron_count": 4,
+      "example_instances": [
+        "EPGt(PB09)_R9",
+        "EPGt(PB09)_L9"
+      ]
+    },
+    {
+      "type": "PFL3",
+      "neuron_count": 24,
+      "example_instances": [
+        "PFL3(PB12c)_L1_C8_irreg",
+        "PFL3(PB12c)_L1_C3",
+        "PFL3(PB12c)_R6_C2",
+        "PFL3(PB12c)_R3_C5",
+        "PFL3(PB12c)_L4_C5"
+      ]
+    }
+  ],
+  "delta7_to_epg": {
+    "delta7_neurons_returned": 42,
+    "epg_neurons_returned": 46,
+    "delta7_epg_pb_roi_rows": 479,
+    "peak_rows": 84,
+    "paired_left_right_peak_rows": 42
+  },
+  "delta7_to_pfl3": {
+    "source_type": "Delta7",
+    "target_type": "PFL3",
+    "neuron_pair_count": 278,
+    "total_synapse_weight_all_rois": 5617
+  },
+  "epg_to_pfl3": {
+    "source_type": "EPG",
+    "target_type": "PFL3",
+    "neuron_pair_count": 113,
+    "total_synapse_weight_all_rois": 1182
+  },
+  "pfl3_to_dna02": {
+    "source_type": "PFL3",
+    "target_type": "DNa02",
+    "neuron_pair_count": 24,
+    "total_synapse_weight_all_rois": 736
+  },
+  "pfl3_to_dna03": {
+    "source_type": "PFL3",
+    "target_type": "DNa03",
+    "neuron_pair_count": 24,
+    "total_synapse_weight_all_rois": 468
+  },
+  "mapping_mode_comparison": [
+    {
+      "mode": "config_3a",
+      "P1_zero_error_max_abs": 0.0650268598051775,
+      "P2_reflection_max_residual": 0.10645267273445227,
+      "P3_sign_pass_all_headings": true,
+      "P6_ripple_std_error_plus30": 0.028491501504928872,
+      "P6_sign_flips_error_plus30": 0,
+      "zero_error_by_heading": [
+        0.0035383647387457196,
+        -0.0650268598051775,
+        -0.02407114071349052,
+        -0.018146851790218133,
+        0.04806436661392249,
+        0.05948563959140478,
+        0.02020715917823268,
+        0.028019240490444033
+      ],
+      "steering_plus30_by_heading": [
+        -0.13329758547688425,
+        -0.136369457390082,
+        -0.13040847342932196,
+        -0.11643773473237409,
+        -0.05451702251310103,
+        -0.07448930535951062,
+        -0.08807635413211926,
+        -0.09096963327121219
+      ],
+      "frozen_scenarios": 32,
+      "C4_matches_B5": 24,
+      "C4_match_percent": 75.0
+    },
+    {
+      "mode": "paired_shift_plus",
+      "P1_zero_error_max_abs": 0.10166728142982888,
+      "P2_reflection_max_residual": 0.18601201733350145,
+      "P3_sign_pass_all_headings": false,
+      "P6_ripple_std_error_plus30": 0.06710542063062651,
+      "P6_sign_flips_error_plus30": 2,
+      "zero_error_by_heading": [
+        -0.03211367147649398,
+        0.08637424692177083,
+        0.03923853235856879,
+        -0.08037816513834405,
+        0.03778808972953293,
+        0.10166728142982888,
+        -0.0024448064869871666,
+        -0.059316253340517565
+      ],
+      "steering_plus30_by_heading": [
+        -0.06187402702624682,
+        0.05683056525809868,
+        -0.08375334070579428,
+        -0.14391228407064172,
+        -0.0281786032309779,
+        0.002114454004206817,
+        -0.12623194757599618,
+        -0.13559981780527497
+      ],
+      "frozen_scenarios": 32,
+      "C4_matches_B5": 20,
+      "C4_match_percent": 62.5
+    },
+    {
+      "mode": "paired_shift_minus",
+      "P1_zero_error_max_abs": 0.1279013706537018,
+      "P2_reflection_max_residual": 0.21301204935617568,
+      "P3_sign_pass_all_headings": false,
+      "P6_ripple_std_error_plus30": 0.08298773665352878,
+      "P6_sign_flips_error_plus30": 2,
+      "zero_error_by_heading": [
+        0.06401669125149266,
+        0.09477081719856371,
+        -0.0617833193241411,
+        -0.1279013706537018,
+        0.09757284022585015,
+        0.09563535993894598,
+        -0.046912574014518385,
+        -0.04641865514924709
+      ],
+      "steering_plus30_by_heading": [
+        0.027522656967249398,
+        -0.009029938130366177,
+        -0.1731333917035053,
+        -0.13216483058773293,
+        0.07904650111140432,
+        -0.024532462555072576,
+        -0.12648698439580386,
+        -0.10311840010086566
+      ],
+      "frozen_scenarios": 32,
+      "C4_matches_B5": 18,
+      "C4_match_percent": 56.25
+    },
+    {
+      "mode": "proposal_split_plus",
+      "P1_zero_error_max_abs": 0.05656079061745384,
+      "P2_reflection_max_residual": 0.07329090932748664,
+      "P3_sign_pass_all_headings": true,
+      "P6_ripple_std_error_plus30": 0.01769597585853116,
+      "P6_sign_flips_error_plus30": 0,
+      "zero_error_by_heading": [
+        -0.0007285636735686052,
+        -0.05656079061745384,
+        -0.024058008896819222,
+        0.010271294155278804,
+        0.040106083155013766,
+        0.03058148225023795,
+        0.016876362859853097,
+        0.016034698371483455
+      ],
+      "steering_plus30_by_heading": [
+        -0.1353012279065744,
+        -0.13502415452815664,
+        -0.12232164814063448,
+        -0.09717598831587071,
+        -0.09135908521467132,
+        -0.09480873988636784,
+        -0.0974396933605701,
+        -0.09582413579048404
+      ],
+      "frozen_scenarios": 32,
+      "C4_matches_B5": 28,
+      "C4_match_percent": 87.5
+    },
+    {
+      "mode": "proposal_split_minus",
+      "P1_zero_error_max_abs": 0.0874384188901567,
+      "P2_reflection_max_residual": 0.15364676598906513,
+      "P3_sign_pass_all_headings": true,
+      "P6_ripple_std_error_plus30": 0.041696276231109296,
+      "P6_sign_flips_error_plus30": 0,
+      "zero_error_by_heading": [
+        0.0013041681231167473,
+        -0.056017903082274084,
+        -0.035946479733870766,
+        -0.03881575866886326,
+        0.05417907060851132,
+        0.0874384188901567,
+        0.028885314895922894,
+        0.028392217967407415
+      ],
+      "steering_plus30_by_heading": [
+        -0.12617139159146465,
+        -0.13247415848137922,
+        -0.13348377421803498,
+        -0.13122484430214626,
+        -0.015579901209850588,
+        -0.051307288601771035,
+        -0.07532829000815952,
+        -0.08261921876168576
+      ],
+      "frozen_scenarios": 32,
+      "C4_matches_B5": 24,
+      "C4_match_percent": 75.0
+    },
+    {
+      "mode": "proposal_L_only",
+      "P1_zero_error_max_abs": 0.09757284022585021,
+      "P2_reflection_max_residual": 0.14465685063680514,
+      "P3_sign_pass_all_headings": true,
+      "P6_ripple_std_error_plus30": 0.023455428758656492,
+      "P6_sign_flips_error_plus30": 0,
+      "zero_error_by_heading": [
+        0.06401669125149269,
+        -0.005917386041051381,
+        0.020705768595255317,
+        0.0561671821232365,
+        0.09757284022585021,
+        0.07725682918062425,
+        0.07484596840268626,
+        0.06667054002930016
+      ],
+      "steering_plus30_by_heading": [
+        -0.09466230355567283,
+        -0.11857486589231576,
+        -0.09087955461122746,
+        -0.061321130112283476,
+        -0.048570068277903194,
+        -0.048979850312282,
+        -0.06490133916198115,
+        -0.06028545145444393
+      ],
+      "frozen_scenarios": 32,
+      "C4_matches_B5": 26,
+      "C4_match_percent": 81.25
+    }
+  ]
+}

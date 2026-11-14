@@ -1,4 +1,0 @@
-﻿Scenario ID,Origin,Destination,Alternatives Count,Dominant Route,Consistency K,Counts
-S01,"Kadıköy, İstanbul","Beşiktaş, İstanbul",3,R1,1.0,{'R1': 10}
-S02,"Üsküdar, İstanbul","Sarıyer, İstanbul",3,R1,1.0,{'R1': 10}
-S03,"Bakırköy, İstanbul","Pendik, İstanbul",3,R3,1.0,{'R3': 10}

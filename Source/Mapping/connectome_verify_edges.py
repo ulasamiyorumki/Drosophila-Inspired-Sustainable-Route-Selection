@@ -9,6 +9,9 @@ for candidate edges E5 through E9:
 - E7: FC2 (FC2A, FC2B, FC2C) -> PFL3
 - E8: hDeltaB -> PFL3
 - E9: PFL3 -> DNa02
+- E10: PFL3 -> DNa03
+- E11: PFL2 -> DNa03
+- E12: DNa03 -> DNa02
 
 Usage:
   python connectome_verify_edges.py discover
@@ -47,7 +50,7 @@ TARGET_EDGES = [
         "edge_id": "E5",
         "source_types": ["PFNa", "PFNd", "PFNm_a", "PFNm_b", "PFNp_a", "PFNp_b", "PFNp_c", "PFNp_d", "PFNp_e", "PFNv"],
         "target_types": ["hDeltaB"],
-        "literature_note": "Transforming body- to world-centric coordinates (Lu et al. 2022)"
+        "literature_note": "Transforming body- to world-centric coordinates (Lyu, Abbott & Maimon 2022)"
     },
     {
         "edge_id": "E6",
@@ -72,6 +75,24 @@ TARGET_EDGES = [
         "source_types": ["PFL3"],
         "target_types": ["DNa02"],
         "literature_note": "Descending steering command to motor circuits (Rayshubskiy et al. 2024/2025)"
+    },
+    {
+        "edge_id": "E10",
+        "source_types": ["PFL3"],
+        "target_types": ["DNa03"],
+        "literature_note": "PFL3 input to the indirect steering pathway (Westeinde et al. 2024; hemibrain, not male-cns)"
+    },
+    {
+        "edge_id": "E11",
+        "source_types": ["PFL2"],
+        "target_types": ["DNa03"],
+        "literature_note": "PFL2 gain pathway via DNa03 (Westeinde et al. 2024; hemibrain, not male-cns)"
+    },
+    {
+        "edge_id": "E12",
+        "source_types": ["DNa03"],
+        "target_types": ["DNa02"],
+        "literature_note": "Proposed descending-neuron relay; verify independently in male-cns:v1.0"
     }
 ]
 
@@ -83,7 +104,7 @@ def run_discover():
     client = get_neuprint_client()
     print("=== neuPrint male-cns:v1.0 Type Discovery ===")
 
-    query_types = ["EPG", "PFL3", "FC2A", "FC2B", "FC2C", "hDeltaB", "DNa02", "PFNa", "PFNd", "PFNv"]
+    query_types = ["EPG", "PFL3", "PFL2", "FC2A", "FC2B", "FC2C", "hDeltaB", "DNa02", "DNa03", "PFNa", "PFNd", "PFNv"]
     for t in query_types:
         cypher = f"MATCH (n:Neuron) WHERE n.type STARTS WITH '{t}' RETURN n.type as type, count(n) as count ORDER BY count DESC"
         df = fetch_custom(cypher, client=client)
@@ -118,6 +139,7 @@ def run_verify(output_csv: str = "connectome_edges_verified.csv"):
         weight_sum = 0
         all_pre_bodies = set()
         all_post_bodies = set()
+        query_errors = []
 
         for src in src_list:
             for tgt in tgt_list:
@@ -137,9 +159,10 @@ def run_verify(output_csv: str = "connectome_edges_verified.csv"):
                         if "bodyId_post" in adj.columns:
                             all_post_bodies.update(adj["bodyId_post"].tolist())
                 except Exception as e:
+                    query_errors.append(f"{src} -> {tgt}: {type(e).__name__}: {e}")
                     print(f"  Note: {src} -> {tgt} error: {e}")
 
-        status = "Verified" if edge_count > 0 else "Not found in dataset"
+        status = "Verified" if edge_count > 0 else ("Uncertain (query error)" if query_errors else "Not found in dataset")
 
         results.append({
             "Edge ID": eid,
@@ -152,6 +175,7 @@ def run_verify(output_csv: str = "connectome_edges_verified.csv"):
             "Total Synapses (weight sum)": weight_sum,
             "Unique Sources (Pre)": len(all_pre_bodies),
             "Unique Targets (Post)": len(all_post_bodies),
+            "Query Errors": " | ".join(query_errors),
             "Literature Note": note
         })
         print(f"  -> {status}: {edge_count} cell-pair edges, {weight_sum} synapses (Sources: {len(all_pre_bodies)}, Targets: {len(all_post_bodies)})")

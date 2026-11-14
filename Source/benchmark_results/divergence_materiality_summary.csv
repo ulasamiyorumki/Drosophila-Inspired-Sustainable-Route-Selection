@@ -1,8 +1,0 @@
-﻿Condition,Divergence_from_B5,Material_div_B5 (>1%),Mean_Dist_Diff_vs_B5_pct,Mean_Time_Diff_vs_B5_pct,Divergence_from_B1,Material_div_B1 (>1%),Mean_Dist_Penalty_vs_B1_pct
-C1 (M1-v0),3/32,3/32,+7.18%,+9.19%,5/32,4/32,+25.21%
-C2 (Dynamic Attractor),11/32,11/32,+10.13%,+6.12%,10/32,10/32,+21.24%
-C3 (Fixed Stored Goal),7/32,7/32,+1.40%,+7.07%,4/32,4/32,+27.73%
-C4 (Connectome),19/32,19/32,+10.47%,+10.51%,17/32,16/32,+15.79%
-C5 (Shuffled Control),21/32,21/32,+10.11%,+5.09%,21/32,20/32,+15.05%
-C6 (PFL2 Compensated),1/32,1/32,+21.34%,+20.81%,6/32,4/32,+20.90%
-C7 (Congruence Readout),18/32,18/32,+12.46%,+7.69%,20/32,19/32,+16.41%

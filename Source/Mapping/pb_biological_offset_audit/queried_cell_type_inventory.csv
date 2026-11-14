@@ -1,0 +1,7 @@
+type,neuron_count,example_instances
+DNa02,2,"['DNa02_R', 'DNa02_L']"
+DNa03,2,"['DNa03_L', 'DNa03_R']"
+Delta7,42,"['Delta7(PB15)_L1L9R8_R', 'Delta7(PB15)_L8R1R9_L', 'Delta7(PB15)_L6R4_L', 'Delta7(PB15)_L4R5_R', 'Delta7(PB15)_L2R7_R']"
+EPG,46,"['EPG(PB08)_L3', 'EPG(PB08)_L5', 'EPG(PB08)_R3', 'EPG(PB08)_R7', 'EPG(PB08)_L2']"
+EPGt,4,"['EPGt(PB09)_R9', 'EPGt(PB09)_L9']"
+PFL3,24,"['PFL3(PB12c)_L1_C8_irreg', 'PFL3(PB12c)_L1_C3', 'PFL3(PB12c)_R6_C2', 'PFL3(PB12c)_R3_C5', 'PFL3(PB12c)_L4_C5']"

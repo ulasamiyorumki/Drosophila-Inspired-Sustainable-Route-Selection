@@ -54,31 +54,18 @@ The main objectives of the project are:
 
 ## 4. Biological Background
 
-Fruit flies use multiple sensory and neural mechanisms during navigation.
+The **Central Complex (CX)**—which includes the Ellipsoid Body (EB), Protocerebral Bridge (PB), Fan-Shaped Body (FB), and Noduli (NO)—supports heading representation and goal-directed navigation in *Drosophila melanogaster*.
 
-The **Central Complex (CX)** and its associated neural circuits play important roles in processes such as representing directional information and supporting navigation-related computations.
+Candidate neuron classes investigated:
 
-This project will investigate relevant biological mechanisms to identify a manageable subset of neural circuits that can inform the computational model.
+- **E-PG neurons:** Represent the fly's heading direction across 16 EB wedges projecting to PB glomeruli.
+- **P-EN neurons:** Update angular heading representations during turns (angular velocity integration).
+- **Δ7 neurons:** Glutamatergic inhibitory interneurons proposed to play a role in shaping and stabilizing the PB activity bump.
+- **FC2 neurons:** Associated with carrying allocentric goal direction signals into the Fan-Shaped Body.
+- **hΔB neurons:** Associated with representing the fly's allocentric traveling direction (world-centric movement direction) in the Fan-Shaped Body.
+- **PFL3 neurons:** Compare heading and goal signals with anatomical phase shifts to drive asymmetric left/right premotor steering (e.g., DNa02 / DNa03).
 
-The following neuron types and circuit components are initial candidates for investigation:
-
-- **E-PG neurons:** Associated with the representation of heading direction.
-- **P-EN neurons:** Associated with updating directional representations during angular integration.
-- **Δ7 neurons:** Investigated for their potential role in stabilizing directional representations.
-- **PFNd/PFNv neurons:** Investigated for their roles in movement-related processing and transformations between coordinate frames.
-- **hΔB neurons:** Investigated for their involvement in navigation-related processing.
-- **PFL3 neurons:** Investigated for their role in goal-directed steering.
-
-These roles must be supported by relevant scientific literature. The final circuit will not automatically include every candidate neuron type. The selection will depend on biological evidence, available connectome information, and the requirements of a functional computational model.
-
-The project will distinguish between two concepts:
-
-1. **Biological function:** What a neuron or circuit is reported to do in the fruit fly.
-2. **Computational role:** How that function is simplified and represented in the proposed SNN.
-
-For example, a biological representation of heading direction may be abstracted into a circular state representation in the computational model. Such an abstraction is an engineering modeling decision rather than a claim that the model reproduces the complete biological mechanism.
-
-The project aims to draw inspiration from biological navigation, not to reproduce the entire biological system.
+The project distinguishes biological functions reported in the literature from the simplified computational roles used in the model. Candidate neurons are not automatically included in the implemented circuit; the current model's exclusions and assumptions are recorded in Section 17.
 
 ## 5. Project Scope
 
@@ -251,26 +238,16 @@ Synapse counts will be interpreted cautiously and will not automatically be cons
 Scientific publications and neuroscience resources will be used to identify navigation mechanisms and interpret neural circuit information.
 Initial references include:
 - Green and Maimon (2018), Current Opinion in Neurobiology. DOI: 10.1016/j.conb.2018.06.010
-- Lu et al. (2022), Nature. DOI: 10.1038/s41586-021-04191-x
+- Lu et al. (2022), *Transforming representations of movement from body- to world-centric space*, Nature. DOI: 10.1038/s41586-021-04191-x
+- Lyu, Abbott & Maimon (2022), *Building an allocentric travelling direction signal via vector computation*, Nature. DOI: 10.1038/s41586-021-04067-0
 - Westeinde et al. (2024), Nature. https://www.nature.com/articles/s41586-024-07039-2
 - Central Complex Connectome Research
 Additional references will be documented in the biological research and neural circuit mapping documents.
 Specific biological functions and connections will be attributed to their sources rather than assumed from neuron names alone.
 8.3. Road Route Data
-Alternative routes will be collected from suitable mapping or routing sources.
-Potential sources include:
-- OpenStreetMap
-- Open-source routing tools that use OpenStreetMap data.
-- Other routing services, provided their data access and usage conditions are suitable.
-The data source and collection method will be documented.
-Real data, API-derived data, and synthetic data will be clearly distinguished.
-All compared methods will use the same candidate route set for each test case.
+Alternative road routes (geometry, distance, and estimated travel time) are fetched via the **OpenRouteService (ORS)** API using OpenStreetMap road network data under a unified batch timestamp stored in the standard **`retrieved_at`** field. Segment and route speeds are **not fetched directly from ORS**; they are **step-derived speeds** computed from each step's distance and duration (not measured or live traffic speeds).
 8.4. CO₂ Emission Estimation
-CO₂ emissions will be estimated using a documented method and explicit assumptions.
-Depending on data availability, the estimate may account for vehicle type, route distance, speed, fuel consumption, and emission factors.
-The selected method should be applied consistently across candidate routes.
-CO₂ values will be reported as estimates rather than direct measurements of actual vehicle emissions.
-The limitations of the estimation method will be documented.
+CO₂ emissions are **not fetched from the routing API**; instead, they are estimated post-hoc using the project's speed-dependent emission curve applied identically to the distance and step-derived speed attributes of each candidate route. The current speed-dependent emission curve remains tagged as a **provisional assumption** pending official Industrial Engineering tables (IE1 / COPERT), and its exact identifier/version (`emission_curve_version`) must be logged in every scenario manifest for reproducibility.
 9. Performance Metrics
 The following metrics will be used to evaluate route-selection outcomes.
 Metric	Unit	Purpose
@@ -429,7 +406,7 @@ The project prioritizes a feasible and interpretable engineering design rather t
 1. **$M_1$ is an Engineering Abstraction:** $M_1$ is inspired by and constrained by fruit fly navigation mechanisms; it does not simulate fly cognition or assert that flies select human highways.
 2. **Open Item 1 (E8 Functional Role):** Anatomical synapses between hΔB and PFL3 (32 synapses across 10 cell pairs) are verified in `male-cns:v1.0` and Hulse et al. (2021), but their functional role in steering dynamics remains uncharacterized in literature and is marked as an open item.
 3. **Open Item 2 (CO₂ Emission Curve):** Speed-dependent emission factors are currently placeholder assumptions until official industrial engineering tables (IE1 / COPERT) are incorporated.
-4. **Open Item 3 (PFL3 Phase Offset):** Anatomical shift of $\pm 45^\circ$ ($\pm \pi/4$) follows Westeinde et al. (2024); final confirmation by the biology team is pending.
+4. **Open Item 3 (PFL3 Phase Shift Provenance):** The anatomical 2-column phase shift ($\sim 90^\circ$) originates from Hulse et al. (2021), while the frozen model parameter is set to $45^\circ$ (`Source/Model/config/m1_parameters.json`). A previously cited $\pm 73^\circ$ figure attributed to connectome synapse weight center-of-mass is marked as an **unreproduced prior-note claim** (no verification script or output table currently exists in the repository) and must not be cited as a verified connectome measurement unless reproduced and archived. Verification of PB glomerulus angle assignment (**Config 3a**) against Hulse et al. (2021) Fig. 16 and Westeinde et al. (2024) Extended Data Fig. 5 remains open prior to held-out execution.
 5. **Scenario Hygiene & Distance Range:** Initial 38 candidate scenarios were filtered down to 32 verified scenarios ($d_{\text{straight}} \ge 2.0\text{ km}$, range $3.45\text{ km} - 46.58\text{ km}$) to remove geocoding artifacts (e.g., former S04 at $0.354\text{ km}$). The previously reported "451 km" was a prose typo for 45.1/46.58 km.
 6. **Materiality Threshold:** The $\ge 1.0\%$ threshold used in divergence analyses is a temporary project placeholder pending formal operational thresholds from Industrial Engineering.
 
@@ -447,6 +424,7 @@ The project prioritizes a feasible and interpretable engineering design rather t
 |---|---|---|---|---|---|
 | **$C_2$ (Dynamic Attractor, $\sigma=0$)** | 29/32 (90.6%) | 29/32 (90.6%) | 17/32 (53.1%) | 12/32 (37.5%) | 25/32 (78.1%) |
 | **$C_4$ (Anatomical Connectome)** | 12/32 (37.5%) | 12/32 (37.5%) | 16/32 (50.0%) | 16/32 (50.0%) | 10/32 (31.2%) |
+| **$C_4$ (Calibrated Config 3a — Frozen, Exploratory)** | **24/32 (75.0%)** | — | — | — | — |
 | **$C_7$ (Congruence Readout)** | 14/32 (43.8%) | 14/32 (43.8%) | 18/32 (56.2%) | **21/32 (65.6%)** | 16/32 (50.0%) |
 
 #### Spiking LIF vs. Rate Model Verification
@@ -458,11 +436,13 @@ All 32 scenarios were executed with `SpikingPFLModel` (LIF: $v_{\text{rest}}=-70
 - **Evaluated PB Mapping Configurations:**
   1. *Config 1 (Linear 16-Glomerulus Gradient):* $0^\circ \to 360^\circ$ linear sequence ($k \times 22.5^\circ$). Failed P1/P2 (loss of bilateral symmetry and contralateral motor inversion); never run on routes.
   2. *Config 2 (Semicircle Half-Bridge - Initial Model):* $180^\circ$ per hemisphere with $22.5^\circ$ spacing. Evaluated on 32 scenarios $\implies$ **12 / 32 (37.5%)** agreement with $B_5$. Suspended due to P6 failure ($\text{std} = 0.1367$).
-  3. *Config 3a (Bilateral Outward 360° - Selected Model):* Each PB hemisphere represents a full $360^\circ$ circle with $45^\circ$ spacing ($R_k = 180^\circ - (k-1)\times 45^\circ$, $L_k = 180^\circ + (k-1)\times 45^\circ$). Passed P1, P2, P3, P6 ($\text{std} = 0.0285$); yields **24 / 32 (75.0%)** agreement with $B_5$.
+  3. *Config 3a (Bilateral 360° Candidate Mapping - Selected Model):* The implementation assigns eight PB glomeruli on each side $45^\circ$ steps ($R_k = 180^\circ - (k-1)\times 45^\circ$, $L_k = 180^\circ + (k-1)\times 45^\circ$). It passed the model's P1/P2/P3/P6 checks ($\text{std} = 0.0285$) and yields **24 / 32 (75.0%)** agreement with $B_5$. These checks do not verify the biological phase assignment; code gives $R1=L1=180^\circ$, and the source-based mapping from the alternating EB wedges to named PB glomeruli remains unresolved.
   4. *Config 3b (Bilateral Inward 360°):* $R_k = 180^\circ + (k-1)\times 45^\circ$, $L_k = 180^\circ - (k-1)\times 45^\circ$. Failed sign test P3; never run on routes.
   5. *Config 3c (Midline-zero Bilateral):* $R_k = (k-1)\times 45^\circ$, $L_k = -(k-1)\times 45^\circ$. Failed P1/P2 peak angles; never run on routes.
 - **Correction of Calibration Statement:** The prior statement that "Config 3 was chosen with zero scenario runs" is corrected: Config 3a was evaluated on the 32 scenarios after physiological validation. Consequently, $C_4$'s 24/32 result on this dataset is classified as **`Exploratory / Post-hoc Calibrated (Keşif Amaçlı)`**.
 - **Freeze Status & Held-out Benchmark:** Config 3a is declared **FROZEN (DONDURULDU)**. Ultimate out-of-sample validation will be conducted on **unseen scenarios** provided by the Industrial Engineering team.
+- Configuration-history gaps, the C4 angle audit, and next-step ownership were recorded during the earlier M1 audit. The first 360° draft run and the two edits before Config 3a lack a recoverable result/change log.
+- **PB Offset Audit (14 Nov 2026):** Direct `male-cns:v1.0` queries found 42 Delta7, 46 EPG, 24 PFL3, and both DNa02/DNa03 populations. Delta7-to-EPG PB peak bins do not resolve the half-wedge 22.5° offset. The supplied symmetric ±11.25° angle formula also does not maintain a constant 22.5° same-index R/L gap; a constant-gap candidate fails the current P3/P6 checks, while the best numerical candidate is not an anatomical proof. Config 3a remains frozen. The archived query summary and 3D angle measurements remain under `Source/Mapping/pb_biological_offset_audit/`.
 
 #### 2. Bilateral Symmetrization Experiment & Scope of Conclusions (`c4_symmetrized_comparison_32.csv`)
 - When bilateral reflection symmetry is applied to $C_4$ ($s_{\text{sym}}(\theta, g) = \frac{1}{2}[s(\theta, g) - s(-\theta, -g)]$):
@@ -480,18 +460,27 @@ All 32 scenarios were executed with `SpikingPFLModel` (LIF: $v_{\text{rest}}=-70
     $$p = \frac{k + 1}{N + 1} = \frac{1 + 1}{250 + 1} = \frac{2}{251} \approx 0.0080$$
 - **Scientific Takeaway:** Real anatomical wiring clearly separates from random rewiring, demonstrating an organized heading–goal phase comparator. However, $C_4$ (24/32) is farther from the geometric rule than the idealized circuit ($C_1$, 29/32), behaving as a noisier biological version of the ideal circuit.
 
-#### 4. Disaggregated Tie Table (Ties Excluded from Denominator) (`tie_breakdown_per_model_32.csv`)
-Evaluating a 2% score margin ($\le 2.0\%$) between top candidate routes separately for each model, excluding ties from the denominator:
+#### 4. Tie-Threshold Sensitivity (Primary Comparison)
+The relative gap is calculated separately for each model as $(second\ best - best) / second\ best \times 100$. A scenario within the stated threshold is treated as a tie and left out of that row's decisive-agreement denominator. Because the thresholds were examined after seeing results, read this as a sensitivity analysis, not a preregistered success threshold.
 
-| Model | Total Scenarios | Ties ($\le 2\%$) | Decisive Scenarios (Denominator) | Decisive Agreement | Decisive Disagreements | Overall Strict Agreement (All 32) |
-|---|---|---|---|---|---|---|
-| **$C_1$ (Ideal PFL3)** | 32 | **3** (S04, S18, S27) | **29** | **26 / 29 (89.7%)** | S06, S11, S17 (3 scenarios) | **29 / 32 (90.6%)** |
-| **$C_6$ ($\alpha=1.0$)** | 32 | **1** (S04) | **31** | **30 / 31 (96.8%)** | S06 (1 scenario) | **31 / 32 (96.9%)** |
-| **$C_6$ ($\alpha=1.5$)** | 32 | **2** (S04, S06)* | **30** | **30 / 30 (100.0%)** | **None (0 scenarios)** | **31 / 32 (96.9%)** |
-| **$C_4$ (Calibrated Connectome, Exploratory)** | 32 | **3** (S04, S07, S32)** | **29** | **24 / 29 (82.8%)** | S03, S06, S09, S17, S25 (5 scenarios) | **24 / 32 (75.0%)** |
+| Model | Tie threshold | Ties | Decisive agreement with $B_5$ | Strict agreement (all 32) |
+|---|---:|---:|---:|---:|
+| **$C_1$ (Ideal PFL3)** | 1% | 1 | 28 / 31 (90.3%) | 29 / 32 (90.6%) |
+| **$C_1$ (Ideal PFL3)** | 2% | 3 | 26 / 29 (89.7%) | 29 / 32 (90.6%) |
+| **$C_1$ (Ideal PFL3)** | 5% | 5 | 24 / 27 (88.9%) | 29 / 32 (90.6%) |
+| **$C_4$ (Calibrated Connectome, Exploratory)** | 1% | 2 | 24 / 30 (80.0%) | 24 / 32 (75.0%) |
+| **$C_4$ (Calibrated Connectome, Exploratory)** | 2% | 3 | 24 / 29 (82.8%) | 24 / 32 (75.0%) |
+| **$C_4$ (Calibrated Connectome, Exploratory)** | 5% | 7 | 22 / 25 (88.0%) | 24 / 32 (75.0%) |
+| **$C_6$ ($\alpha=1.0$)** | 1% | 1 | 30 / 31 (96.8%) | 31 / 32 (96.9%) |
+| **$C_6$ ($\alpha=1.0$)** | 2% | 1 | 30 / 31 (96.8%) | 31 / 32 (96.9%) |
+| **$C_6$ ($\alpha=1.0$)** | 5% | 5 | 27 / 27 (100.0%) | 31 / 32 (96.9%) |
+| **$C_6$ ($\alpha=1.5$)** | 1% | 1 | 30 / 31 (96.8%) | 31 / 32 (96.9%) |
+| **$C_6$ ($\alpha=1.5$)** | 2% | 2 | 30 / 30 (100.0%) | 31 / 32 (96.9%) |
+| **$C_6$ ($\alpha=1.5$)** | 5% | 4 | 28 / 28 (100.0%) | 31 / 32 (96.9%) |
 
-*\*Note ($C_6, \alpha=1.5$): In S06, differences between R2, R1, and R3 are 0.00%, 1.15%, and 1.84% (all $\le 1.84\%$). $B_5$'s choice of R1 is within $C_6$'s 2% tie band.*  
-*\*\*Note ($C_4$): In S04 (0.12%), S07 (0.04%), and S32 (1.49%), $C_4$'s strict choice diverged from $B_5$, but the margin to $B_5$'s choice was $\le 1.49\%$ (operational tie).*
+The 100% decisive agreement for $C_6$ at $\alpha=1.5$ and a 2% threshold excludes two scenarios as ties; strict agreement remains 31/32. Full output: `Source/benchmark_results/tie_threshold_sensitivity_1_2_5pct.csv`.
+
+S06 depends on $\alpha$: at 1.0 the model chooses R3 and its best-versus-second gap is 3.26%; at 1.5 it chooses R2 with a 1.13% gap. These scores are tied to one coordinate pair; do not compare S06 labels alone across result files. The coordinate-identified route scores for every tested $\alpha$ are in `Source/benchmark_results/s06_route_scores_by_alpha.csv`.
 
 #### 5. Status of $C_6$ Formulation & $\alpha$-Dependent Agreement
 - **Model Status:** The $C_6$ readout equation ($\text{Cost} = |\Delta\text{PFL3}| + \alpha \cdot \text{PFL2}$) is an **empirical behavioral integration hypothesis designed by this project team**, not a published neuroanatomical equation.
@@ -512,3 +501,41 @@ Evaluating a 2% score margin ($\le 2.0\%$) between top candidate routes separate
 
 #### 7. Exploratory Assessment of $C_7$ Congruence Readout
 - Designated as **`Exploratory`**. $C_7$ highway distance share (35.82%) is nearly identical to $B_5$ (35.83%), reflecting turn-count reduction rather than dedicated highway optimization.
+
+## 18. Held-Out Validation Gate & Execution Protocol (`H01–H20`)
+
+> **Strict Agent & Execution Policy:** Do **NOT** modify `Source/Model/config/m1_parameters.json`, Config 3a PB angles, connectome weights, $\alpha$ values, or `t10_summary_32_scenarios.csv`. Held-out execution is strictly blocked until both Gate 1 and Gate 2 pass 100%.
+
+### Gate 1: Biology Team Verification Note (`docs/biology_pb_verification_note.md`)
+
+The Biology team must inspect **Hulse et al. (2021) Figure 16** and **Westeinde et al. (2024) Extended Data Figure 5** and explicitly separate the verification note into three sections:
+
+1. **Direct Literature Evidence:** EB 16-wedge to PB glomerulus mapping and the $22.5^\circ$ phase offset between left and right PB activity bumps (Hulse et al., 2021, Fig. 16), alongside hemibrain PFL3 inputs from E-PG and $\Delta 7$ (Westeinde et al., 2024, Extended Data Fig. 5).
+2. **Direct `male-cns:v1.0` Query Findings:** Verified cell inventories and synaptic matrices in `Source/Mapping/pb_biological_offset_audit/` (noting that integer glomerulus peak indices alone do not resolve the $22.5^\circ$ half-wedge phase offset).
+3. **Model Assumptions & Progression Direction:** Explicit documentation of Config 3a angles (`R1=L1=180°`), progression direction of `R1–R8` and `L1–L8` relative to Fig. 16, omission of $\Delta 7$ and DNa03 in $C_4$, and the unresolved double-counting hypothesis.
+
+- **Gate 1 Pass/Fail Rule:** Gate 1 evaluates the *relative R/L index progression* only. It is **PASS — Empirical Directional Alignment Verified; Absolute Origin Disclosed as Engineering Convention** because the 3D E-PG EB synapse geometry supports Config 3a's opposite R/L progression (phase-aligned circular agreement **0.9777**) and shows a mean same-index interhemispheric gap difference of **23.26°** (close to a 22.5° half-wedge). The PCA frame does not anchor the absolute heading zero or biological sign of that gap; these remain explicit limitations / engineering-coordinate conventions. This PASS does **not** mean the complete absolute Config 3a angle map, motor function, or route-selection biology is proven. If the relative progression is unsupported or evidence is insufficient, mark **`UNCERTAIN`**; **`UNCERTAIN` = Gate 1 FAIL (no benchmark execution permitted).**
+
+### Gate 2: Industrial Engineering Held-Out Manifest (`Source/Data/heldout_h01_h20_manifest.csv`)
+
+The Industrial Engineering team must deliver 20 unseen scenarios (`H01`–`H20`) passing all checks:
+
+1. **Permanent IDs & Coordinates:** Unique IDs `H01`–`H20` paired with `(origin_lat, origin_lon, dest_lat, dest_lon)`.
+2. **Zero Leakage & Spatial Hygiene:**
+   - **OD-Pair Uniqueness:** No identical or reversed origin–destination coordinate pair `(origin_lat, origin_lon, dest_lat, dest_lon)` may appear in `S01–S32` or repeat within `H01–H20`.
+   - **Endpoint Reuse Prevention:** Individual origin or destination endpoints must not reuse `S01–S32` endpoints within a **50 m tolerance** (selected to account for geocoding and road-network snapping jitter at identical intersections/landmarks).
+   - **Route Corridor Overlap Audit:** Because endpoint distance alone does not measure shared road segments, route geometry overlap between `H01–H20` and `S01–S32` polylines must be separately checked and logged in the manifest audit.
+   - **Minimum Distance:** Straight-line Haversine distance $d_{\text{straight}} \ge 2.0\text{ km}$ for every scenario.
+3. **Provenance, Derived Speed & Emission Versioning:**
+   - All candidate routes (`R1, R2, R3...`) per scenario must have **geometry, distance ($\text{km}$), and estimated travel time ($\text{min}$)** fetched from **OpenRouteService** under a single unified **`retrieved_at`** ISO-8601 timestamp.
+   - **Step-derived speed ($\text{km/h}$)** is computed from step distance and duration (not fetched directly from ORS).
+   - Estimated $\text{CO}_2$ ($\text{kg}$) is computed post-hoc using the project's documented emission curve, with the exact curve identifier/version (**`emission_curve_version`**) recorded in the manifest.
+
+### Gate 3: Single Frozen Benchmark Run (Only If Gate 1 = PASS and Gate 2 = PASS)
+
+1. Run the frozen model pipeline **once** on `H01–H20` (`C1`, `C2`, `C4`, `C6 [α=1.0, 1.5]`, `C7`, and baselines `B1–B8`).
+2. Save outputs strictly to new files without altering `S01–S32` artifacts:
+   - `Source/benchmark_results/heldout_h01_h20_route_scores.csv`
+   - `Source/benchmark_results/heldout_h01_h20_summary.csv`
+   - `Source/benchmark_results/heldout_h01_h20_run_manifest.json` (git commit SHA, SHA-256 of `m1_parameters.json`, `emission_curve_version`, and run timestamp).
+3. Transfer results directly to the **Week 8 Decision Matrix** with zero post-hoc tuning.

@@ -1,5 +1,0 @@
-Model,Toplam_Senaryo,Beraberlik_Sayisi (<=2%),Beraberlik_Senaryolari,Kararli_Senaryo (Payda),Kararli_Uyum,Ayrismalar (Kararli),Genel_Strict_Uyum (Tüm 32)
-C1 (İdeal PFL3),32,3,"S04 (0.70%), S18 (1.75%), S27 (1.09%)",29,26 / 29 (89.7%),"S06, S11, S17 (3 senaryo)",29 / 32 (90.6%)
-C6 (Nominal alpha=1.0),32,1,S04 (0.73%),31,30 / 31 (96.8%),S06 (1 senaryo),31 / 32 (96.9%)
-C6 (Nominal alpha=1.5),32,2,"S04 (0.73%), S06 (1.15%)",30,30 / 30 (100.0%),Yok (0 senaryo),31 / 32 (96.9%)
-"C4 (Kalibre Konnektom, Keşifsel)",32,3,"S04 (0.12%), S07 (0.04%), S32 (1.49%)",29,24 / 29 (82.8%),"S03, S06, S09, S17, S25 (5 senaryo)",24 / 32 (75.0%)

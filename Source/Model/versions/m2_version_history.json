@@ -1,0 +1,15 @@
+{
+  "status": "M2-v2 relay architecture frozen before sensitivity analysis",
+  "created_utc": "2026-11-14T15:53:00Z",
+  "versions": {
+    "M2-v1": "Reconstructed comparison snapshot: DNa02 and DNa03 parallel motor readouts averaged equally. Original untracked pre-correction source was not available; this archived implementation reconstructs the behavior documented in prior report.",
+    "M2-v2": "Frozen relay architecture: PFL3 directly drives DNa02; PFL3/PFL2 drive DNa03; DNa03 drives DNa02; final route readout uses DNa02 bilateral difference."
+  },
+  "change_reason": "Circuit topology was changed to represent the published indirect steering pathway. It was changed after the exploratory S01-S32 results had been inspected, so this is a post-hoc architecture revision, not a blind validation. Subsequent male-cns:v1.0 query independently found DNa03->DNa02 anatomy.",
+  "frozen_v2_sha256": {
+    "Source/Model/versions/m2_v2_relay_frozen.py": "4976ae5ef2fa8399f02a32b845c61801cd8d38fcf508a0f917de2d60404bede0",
+    "Source/Model/versions/m2_v2_assumptions_frozen.json": "25b08ebe301240656aa11f2875983d3a6f894c4035087f8fc0391c35e1997c12"
+  },
+  "v1_sha256": "f3ddb71690fab66df438cac9304355efe78815b6668fce238df941a8e7e46944",
+  "parameter_sensitivity_outputs": "Raw sensitivity and benchmark files were removed from the active project folder on 2026-11-14 and preserved in the external M2_project_cleanup_backup_2026-11-14.tar.gz archive; interpreted summaries remain in docs/m2_version_history_and_sensitivity.md and docs/m2_dna03_gain_comparison.md"
+}

@@ -1,0 +1,9 @@
+﻿Edge ID,Source Types,Target Types,Dataset,Query Date,Connection Status,Total Cell-Pair Edges,Total Synapses (weight sum),Unique Sources (Pre),Unique Targets (Post),Query Errors,Literature Note
+E5,"PFNa, PFNd, PFNm_a, PFNm_b, PFNp_a, PFNp_b, PFNp_c, PFNp_d, PFNp_e, PFNv",hDeltaB,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,568,24522,70,19,,"Transforming body- to world-centric coordinates (Lyu, Abbott & Maimon 2022)"
+E6,EPG,PFL3,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,113,1182,41,24,,Heading representation input to steering neurons (Westeinde et al. 2024)
+E7,"FC2A, FC2B, FC2C",PFL3,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,576,7690,92,24,,Goal direction input to steering neurons (Mussells Pires et al. 2024)
+E8,hDeltaB,PFL3,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,10,32,6,9,,Fan-shaped body vector-to-steering columnar synapse (Hulse et al. 2021 eLife; Westeinde et al. 2024 Nature)
+E9,PFL3,DNa02,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,24,736,24,2,,Descending steering command to motor circuits (Rayshubskiy et al. 2024/2025)
+E10,PFL3,DNa03,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,24,468,24,2,,"PFL3 input to the indirect steering pathway (Westeinde et al. 2024; hemibrain, not male-cns)"
+E11,PFL2,DNa03,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,24,1571,12,2,,"PFL2 gain pathway via DNa03 (Westeinde et al. 2024; hemibrain, not male-cns)"
+E12,DNa03,DNa02,male-cns:v1.0,2026-11-14 15:50:23 UTC,Verified,2,552,2,2,,Proposed descending-neuron relay; verify independently in male-cns:v1.0

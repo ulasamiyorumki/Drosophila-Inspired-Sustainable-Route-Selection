@@ -1,4 +1,0 @@
-﻿Circuit,P1_PFL3_R_Peak_Negative,P1_Peak_Angle_deg,P2_PFL3_L_Peak_Positive,P2_Peak_Angle_deg,P3_Steering_Null_and_Sign,P3_Details,P5_Total_Peak_Near_Goal,P5_Peak_Angle_deg
-Published_PFL_T2,PASSED,-45.0,PASSED,45.0,PASSED,"s(0)=-0.0000, s(180)=-0.0000, s(-45)=2.7929",PASSED,7.0
-C2_Ring_Attractor_SteadyState,PASSED,-45.0,PASSED,45.0,PASSED,"s(0)=-0.0000, s(180)=-0.0000, s(-45)=2.7929",PASSED,7.0
-C4_Connectome_Normalized,PASSED,-126.0,FAILED,-121.0,FAILED,"s(0)=0.0231, s(180)=-0.0159, s(-45)=-0.0078",FAILED,123.0

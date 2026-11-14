@@ -1,0 +1,29 @@
+{
+  "model_id": "M2-eight-class-decision-path-plus-hDeltaB-record",
+  "status": "exploratory engineering abstraction; not biologically validated",
+  "parameters": {
+    "num_columns": {"value": 16, "unit": "population units", "tag": "assumption", "source": "EB wedge-inspired discretization copied from frozen M1 registry"},
+    "phase_offset_deg": {"value": 45.0, "unit": "degrees", "tag": "frozen engineering assumption", "source": "Copied from M1 registry; not a verified absolute PB-to-heading map"},
+    "kappa": {"value": 2.0, "unit": "dimensionless", "tag": "assumption", "source": "Copied from frozen M1 registry; cosine bump width"},
+    "tau_m_s": {"value": 0.02, "unit": "seconds", "tag": "assumption", "source": "Copied from frozen M1 registry"},
+    "threshold": {"value": 1.0, "unit": "normalized voltage", "tag": "assumption", "source": "Copied from frozen M1 registry"},
+    "reset": {"value": 0.0, "unit": "normalized voltage", "tag": "assumption", "source": "M2 normalized LIF reset"},
+    "dt_s": {"value": 0.005, "unit": "seconds", "tag": "assumption", "source": "M2 numerical step selected below tau_m for stable integration"},
+    "response_window_steps": {"value": 24, "unit": "steps", "tag": "assumption", "source": "120 ms response window per road step"},
+    "synaptic_trace_tau_s": {"value": 0.02, "unit": "seconds", "tag": "assumption", "source": "Simple exponential synaptic trace"},
+    "delta7_inhibition_strength": {"value": 0.18, "unit": "normalized current", "tag": "assumption", "source": "Long-range inhibitory abstraction at +/-7 columns"},
+    "alpha_pfl2": {"value": 1.5, "unit": "dimensionless", "tag": "frozen engineering assumption", "source": "Copied from frozen M1 registry; used only as PFL2 gain into DNa03"},
+    "route_readout": {"value": "minimum duration-weighted bilateral motor spike-rate difference", "unit": "definition", "tag": "engineering choice", "source": "Lowest motor steering output selects route; distance/time/CO2 are post-hoc outcomes"}
+  },
+  "population_layout": {
+    "E-PG": "16 heading-tuned LIF units",
+    "P-EN": "16 clockwise + 16 counterclockwise turn-tuned LIF units",
+    "Delta7": "16 inhibitory LIF units with +/-7-column projection abstraction",
+    "FC2": "16 goal-direction LIF units",
+    "hDeltaB": "16 allocentric travel-direction LIF units; male-cns:v1.0 has hDeltaB→PFL3 anatomy (10 cell pairs, 32 synapses), but the functional effect is not parameterized in this model",
+    "PFL3": "16 right + 16 left heading-goal coincidence LIF units",
+    "PFL2": "16 anti-goal/gain LIF units; project-assumed input to DNa03",
+    "DNa02": "2 direct bilateral output LIF units",
+    "DNa03": "2 bilateral intermediate LIF units on the indirect PFL2/PFL3→DNa03→DNa02 pathway; numerical gains are engineering assumptions"
+  }
+}

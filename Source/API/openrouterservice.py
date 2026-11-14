@@ -45,7 +45,6 @@ class OpenRouteServiceClient:
 
     # Sourced Emission Factors: European Commission, COM(2024) 122 final, Table 3.
     # Converted from g CO2 / km to kg CO2 / km (divided by 1000).
-    # [Literature / Policy Baseline: COM(2024) 122 final]
     EMISSION_FACTORS = {
         # Real-World Driving Emissions (kg CO2/km)
         "passenger_car_default": 0.1803,       # Gasoline + diesel combined fleet average (180.3 g/km)
