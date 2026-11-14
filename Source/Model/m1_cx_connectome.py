@@ -8,11 +8,12 @@ Anatomically Grounded Central Complex Connectome Wiring:
 - PFL3 (24 neurons) -> DNa02 (2 descending premotor neurons: DNa02_R and DNa02_L) [Rayshubskiy et al. 2024/2025, male-cns:v1.0]
 
 Provenance Tags:
-- PB glomerulus phase angles: `literature` (Green et al. 2017 Nature 546:101-106; Turner-Evans et al. 2020 Neuron 108:145-163)
-- FB column phase angles: `literature` (Mussells Pires et al. 2024 Nature 627:840-848)
+- PB glomerulus phase angles: `literature` (Green et al. 2017 Nature 546:101-106, doi:10.1038/nature22343; Turner-Evans et al. 2020 Neuron 108:145-163, doi:10.1016/j.neuron.2020.08.006)
+- FB column phase angles: `literature` (Mussells Pires et al. 2024 Nature 627:828-836, doi:10.1038/s41586-023-07006-3)
 - Synapse connectivity & contralateral crossing: `connectome` (male-cns:v1.0, queried 2026-11-04)
 - Synapse count target-normalization: `assumption`
 - Degree-preserving shuffled wiring control: `assumption / control`
+- Delta7 interneurons: Glutamatergic (VGlut-positive, inhibitory via GluCl / local circuits; Hulse et al. 2021 eLife p.47)
 """
 
 import math
@@ -218,19 +219,40 @@ def run_t2_qualitative_tests_on_connectome() -> Dict[str, Any]:
     peak_tot = abs(errs[np.argmax(tots)])
     p5 = bool(peak_tot <= 30.0)
 
+    # P6: Rotational Invariance Test (Dönüşümsüzlük Testi)
+    # A true heading comparator must satisfy s(theta + phi0, g + phi0) == s(theta, g)
+    rot_steers_pos30 = []
+    for phi_deg in [0, 45, 90, 135, 180, 225, 270, 315]:
+        th_rad = math.radians((phi_deg + 30.0) % 360)
+        g_rad = math.radians(phi_deg % 360)
+        res_rot = model.evaluate_angular_response(th_rad, g_rad)
+        rot_steers_pos30.append(res_rot["steering_command"])
+
+    rot_std = float(np.std(rot_steers_pos30))
+    # Passed if std < 0.05 and sign never flips
+    p6_sign_consistent = all(s < 0 for s in rot_steers_pos30) or all(s > 0 for s in rot_steers_pos30)
+    p6 = bool(rot_std < 0.05 and p6_sign_consistent)
+
     results = {
         "P1_R_Peak_Negative": (p1, peak_r),
         "P2_L_Peak_Positive": (p2, peak_l),
         "P3_Steering_Null_and_Sign": (p3, f"s(0)={s_0:.4f}, s(180)={s_180:.4f}, s(-45)={s_neg_45:.4f}"),
-        "P5_Total_Peak_Near_Goal": (p5, peak_tot)
+        "P4_PFL2_Forward_Drive": (False, "TEST EDİLMEDİ (PFL2 alt devrede yok)"),
+        "P5_Total_Peak_Near_Goal": (p5, f"peak at {peak_tot:.1f} deg"),
+        "P6_Rotational_Invariance": (p6, f"std={rot_std:.4f}, min={min(rot_steers_pos30):.4f}, max={max(rot_steers_pos30):.4f}")
     }
 
-    all_passed = p1 and p2 and p3 and p5
-    print("Anatomical Connectome Model T2 Verification:")
+    all_passed = p1 and p2 and p3 and p5 and p6
+    print("Anatomical Connectome Model T2 & Rotational Invariance Verification:")
     for k, v in results.items():
         status = "PASSED" if v[0] else "FAILED"
         print(f"  {k}: {status} -> {v[1]}")
-    print("OVERALL:", "ALL PASSED!" if all_passed else "SOME FAILED")
+    
+    if not p6:
+        print("MODEL DURUMU: GEÇERSİZ (ROTASYONEL ASİMETRİ / DÖNÜŞÜMSÜZLÜK TESTİ BAŞARISIZ).")
+        print("  Açıklama: Model pusula yönüne bağımlı yalancı direksiyon üretmektedir. Rota seçim sonuçları yorumlanamaz.")
+    else:
+        print("OVERALL:", "ALL PASSED!" if all_passed else "SOME FAILED")
     return results
 
 

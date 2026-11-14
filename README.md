@@ -452,60 +452,63 @@ The project prioritizes a feasible and interpretable engineering design rather t
 #### Spiking LIF vs. Rate Model Verification
 All 32 scenarios were executed with `SpikingPFLModel` (LIF: $v_{\text{rest}}=-70\text{ mV}$, $v_{\text{thresh}}=-45\text{ mV}$, $v_{\text{reset}}=-65\text{ mV}$, $\tau_m=20\text{ ms}$, refractory=$2\text{ ms}$; all tagged `assumption`), achieving **31/32 (96.9%) route choice agreement** with the continuous rate model.
 
-### 17.4. Scientific Conclusion & Rigorous Audit Across All Critiques
+### 17.4. Scientific Conclusion & Rigorous Peer-Audit Across All Critiques
 
-#### 1. Connectome Tuning Curve ($|s|$ vs Error) and Margin Stratification
-- **Tuning Curves (`steering_magnitude_tuning_curves.csv`):**
-  - Hand-crafted $C_1$ produces a smooth, symmetric response peaking at $\pm 68.0^\circ$ (maximum $|s| = 3.152$), nulling at $0^\circ$ and $180^\circ$.
-  - Anatomical $C_4$ peaks at $+74.0^\circ$ (Left, $|s|=0.256$) and $-73.0^\circ$ (Right, $|s|=0.213$), nulling at $0^\circ$ and $180^\circ$.
-  - **Allocentric Anisotropy:** At zero heading error ($\text{error}=0$), $C_4$'s steering output $s$ fluctuates between $-0.228$ and $+0.225$ depending on allocentric heading because the partial connectome slice does not uniformly tile both hemispheres.
-  - **T2 Qualitative Audit:** $C_4$ passes P1 (Right peak negative), P2 (Left peak positive), and P3 (steering null at $0^\circ/180^\circ$ and correct sign). P4 fails because PFL2 neurons are absent from the current connectome subcircuit. P5 fails because total PFL3 activity exhibits twin peaks at $\pm 73^\circ$ rather than a single peak at $0^\circ$.
-- **Margin Stratification (`c1_c4_b5_detailed_margins.csv`):**
-  - Grouping scenarios by relative $B_5$ margin tertiles between candidate routes:
-    - **Low Margin ($< 15\%$):** $C_1 = 10/11$ (90.9%), $C_4 = 5/11$ (45.5%)
-    - **Medium Margin ($15\% - 35\%$):** $C_1 = 10/10$ (100.0%), $C_4 = 5/10$ (50.0%)
-    - **High Margin ($> 35\%$):** $C_1 = 9/11$ (81.8%), **$C_4 = 2/11$ (18.2%)!**
-  - In high-margin scenarios where geometric preference is clearest, $C_4$ actively selects routes with higher heading error due to non-rotational invariance and non-monotonic steering effort suppression on straight vs. detour segments.
+#### 1. Rotational Invariance Failure and Invalidation of $C_4$ Route Choices
+- **Rotational Invariance Test (P6):** A valid egocentric steering comparator must satisfy $s(\theta + \phi_0, g + \phi_0) = s(\theta, g)$ for any allocentric compass orientation $\phi_0$.
+  - Continuous rate model $C_1$ passes perfectly ($\text{std} = 0.000000$).
+  - Dynamic ring attractor $C_2$ ($\sigma=0$) passes perfectly ($\text{std} = 0.000000$).
+  - Connectome model $C_4$ **fails catastrophically** ($\text{std} = 0.1367$ across orientations for a fixed $30^\circ$ heading error; steering output flips sign from $-0.2139$ to $+0.1797$). At zero error, $C_4$ generates false steering between $-0.228$ and $+0.225$.
+- **Model Status:** **$C_4$ is officially tagged as `INVALID (ROTATIONAL ASYMMETRY / UNCALIBRATED GLOMERULUS MAPPING)`.**
+  - Because $C_4$ produces spurious steering commands that depend on compass heading rather than heading error, its whole-route selection scores are contaminated by heading direction artifacts. Claims that "connectome wiring makes worse route selections" are unreliable and scientifically invalidated until glomerulus mapping achieves full rotational symmetry.
+- **T2 Qualitative Audit Summary:** $C_4$ passes P1 (Right peak negative at $-73.0^\circ$), P2 (Left peak positive at $+74.0^\circ$), and P3 (steering null at $0^\circ/180^\circ$ and correct sign). P4 is tagged as **"NOT TESTED"** (PFL2 neurons are not included in the subcircuit). P5 fails because total PFL3 activity exhibits twin peaks at $\pm 73^\circ$ rather than a single peak at $0^\circ$.
 
-#### 2. Robustness to PFL3 Phase Shift Parameter
-- Across phase shifts $\Delta\phi \in \{30^\circ, 45^\circ, 60^\circ, 73^\circ, 90^\circ\}$ (`c1_phase_shift_sensitivity.csv`), $C_1$ agreement with $B_5$ remains exceptionally robust:
-  - $\Delta\phi = 30^\circ$: 29/32 (90.6%)
-  - $\Delta\phi = 45^\circ$: 29/32 (90.6%)
-  - $\Delta\phi = 60^\circ$: 29/32 (90.6%)
-  - $\Delta\phi = 73^\circ$: 29/32 (90.6%)
-  - $\Delta\phi = 90^\circ$: 30/32 (93.8%)
-- Thus, $M_1 \approx B_5$ is a fundamental property of phase-shifted sinusoidal comparators, invariant to the exact biological phase offset.
+#### 2. Margin Stratification and Binomial Significance Testing
+- Grouping scenarios by relative $B_5$ margin tertiles (`c1_c4_b5_detailed_margins.csv`):
+  - **Low Margin ($< 15\%$):** $C_1 = 10/11$ (90.9%), $C_4 = 5/11$ (45.5%)
+  - **Medium Margin ($15\% - 35\%$):** $C_1 = 10/10$ (100.0%), $C_4 = 5/10$ (50.0%)
+  - **High Margin ($> 35\%$):** $C_1 = 9/11$ (81.8%), $C_4 = 2/11$ (18.2%)
+- **Binomial Test on $C_4$ High Margin:** Comparing $2/11$ (18.2%) against the uniform random choice baseline ($p = 0.4375$ or $14/32$) yields a one-sided binomial $p\text{-value} = 0.0764$. Because $p > 0.05$, this does **not** provide statistically significant proof of systematic reverse-preference; $C_4$'s behavior is statistically indistinguishable from noise caused by rotational asymmetry.
+- **Divergence Concentration:** $C_1$'s agreement also drops in the high-margin cohort (from 100% to 81.8%), demonstrating that deviations from the linear geometric rule concentrate on routes with substantial detours.
 
-#### 3. Noise Scale and Analytical Consistency Floor for $C_2$
-- **Units and Drift Scale (`c2_vs_b5int_identical_noise_comparison.csv`):**
-  - $\sigma_{\text{drift}}$ has units of $\text{rad}/\sqrt{\text{s}}$. Over a mean route duration of $T = 1717.0\text{ s}$ ($28.6\text{ min}$), expected end-of-route heading error is $\mathbb{E}[|\Delta\theta_{\text{end}}|] = \sigma \sqrt{T} \cdot \frac{180}{\pi}$.
-  - For $\sigma = 0.050$, expected drift is $118.7^\circ$, explaining why choices become random.
-- **Analytical Random Choice Floor:**
-  - For $M=2$ alternatives, expected consistency $K = 62.3\%$; for $M=3$, $K = 49.2\%$. Weighted scenario baseline floor is **$57.4\%$**.
-  - At $\sigma = 0.050$, $C_2$ achieves $K = 57.5\%$ and $B_{5\text{-int}}$ achieves $K = 59.4\%$, demonstrating that both hit the mathematical random floor. Under matched noise vectors, $C_2$ tracks $B_{5\text{-int}}$ with $80\% - 89\%$ agreement at low noise.
+#### 3. Reconciling Phase Shift Definitions & Non-Linear Parameter Robustness
+- **Columnar & Glomerular Definitions:**
+  - $22.5^\circ$: Angular wedge spacing in the 16-column Ellipsoid Body.
+  - $45.0^\circ$: Angular span of each of the 8 functional columnar units in the Protocerebral Bridge (PB, 18 glomeruli $\approx 9$ per hemisphere) and Fan-shaped Body (FB, 9 columns). Nominal 1-column shift.
+  - $73.0^\circ$: Empirical peak steering angle emerging directly from the synaptic weight matrix of the Janelia connectome slice.
+  - $90.0^\circ$: The canonical anatomical **2-column phase shift** described by Hulse et al. 2021 ($2 \times 45^\circ = 90^\circ$).
+- Across phase shifts $\Delta\phi \in \{30^\circ, 45^\circ, 60^\circ, 73^\circ, 90^\circ\}$ (`c1_phase_shift_sensitivity.csv`), $C_1$ agreement with $B_5$ remains robust:
+  - $\Delta\phi = 30^\circ$: 29/32 (90.6%), $\Delta\phi = 45^\circ$: 29/32 (90.6%), $\Delta\phi = 60^\circ$: 29/32 (90.6%), $\Delta\phi = 73^\circ$: 29/32 (90.6%), $\Delta\phi = 90^\circ$: 30/32 (93.8%).
+- While phase shift scales the sinusoidal amplitude, the relative effort ranking among candidate routes is preserved across the biologically plausible range ($30^\circ - 90^\circ$).
 
-#### 4. In-Depth Root Cause of $\sigma=0$ Divergences (S06, S11, S17)
-- At $\sigma=0$, $C_1$ and $C_2$ diverge from $B_5$ in exactly three scenarios: S06, S11, and S17 (`c2_zero_noise_divergent_scenarios.csv`).
-- **Attractor Lag is Zero:** In continuous integration at $\sigma=0$, mean ring-attractor lag is $0.0^\circ$. Attractor lag is NOT the cause of divergence.
-- **The True Cause is False Nulling at $>90^\circ$:**
-  - **S06:** R3 spends 14.1% of its time driving backwards away from the goal (heading error up to $146.3^\circ$). Because the uncompensated steering curve drops towards 0 near $180^\circ$, R3 generates lower total $|s|$ (1.3994) than R1 (1.8977), despite having a higher linear $B_5$ error ($29.25^\circ$ vs $23.73^\circ$).
-  - **S11:** R2 spends 14.1% of its time backwards (error up to $174.9^\circ$, where $|s| = 0.16$). Uncompensated $C_1$ falsely selects R2 ($|s|=1.5827$ vs $1.9125$ for R1).
-  - **S17:** R3 spends 9.7% of its time backwards (error up to $173.1^\circ$, $|s| = 0.22$). Uncompensated $C_1$ falsely selects R3 ($|s|=0.8130$ vs $0.9249$ for R2).
-- **Resolution via Biological PFL2 Anti-Goal Compensation ($C_6$):**
-  - When PFL2 anti-goal compensation ($C_6$) is activated, both S11 and S17 immediately align with $B_5$ (selecting R1 and R2 respectively), proving that this divergence is entirely due to false nulling.
+#### 4. Rigorous Formulation of Drift Noise ($\sigma$) and Consistency Floor ($K$)
+- **Drift Formula Correction:** For a Wiener angular drift process $\Delta\theta \sim \mathcal{N}(0, \sigma^2 T)$, the quantity $\sigma \sqrt{T}$ represents the **drift standard deviation**, not the expected absolute deviation. The mean absolute angular deviation is:
+  $$\mathbb{E}[|\Delta\theta|] = \sigma \sqrt{T} \sqrt{\frac{2}{\pi}} \approx 0.7979 \cdot \sigma \sqrt{T}$$
+- **Analytical Random Consistency Floor ($K$):** The random choice consistency baselines (62.3% for $M=2$, 49.2% for $M=3$, weighted scenario baseline **57.4%**) are empirical baselines from simulated uniform random selection.
+- **Neural Ring Attractor Noise Sensitivity:** Across all noise scales $\sigma \in \{0.001, 0.005, 0.01, 0.05\}$, the neural ring attractor $C_2$ exhibits a slightly *lower* consistency $K$ than the neuron-free integrator $B_{5\text{-int}}$ (e.g. 94.4% vs 97.8% at $\sigma=0.001$). The continuous ring attractor does not enhance heading stability; rather, it introduces slight numerical noise susceptibility.
 
-#### 5. Verification of Literature Citations
-- **PB Glomeruli $\rightarrow$ Angle Mapping:** Green et al. 2017 Nature (doi:10.1038/nature22346), Figs. 1–3; Turner-Evans et al. 2020 Neuron (doi:10.1016/j.neuron.2020.08.006), Fig. 2. *Note:* Discrete $22.5^\circ$ uniform spacing is an engineering idealization, tagged `assumption: unverified by BIO2`.
-- **FC2 FB Columns $\rightarrow$ Angle Mapping:** Mussells Pires et al. 2024 Nature (doi:10.1038/s41586-024-07383-z), Figs. 2 & 4.
-- **PFL3 Phase Shift & Contralateral Projection:** Hulse et al. 2021 eLife (doi:10.7554/eLife.66039), Figs. 39C & 73B, pp. 77–79, 139–140; Rayshubskiy et al. 2020/2024 eLife, Figs. 2, 3, 6 (PFL3 $\rightarrow$ DNa02).
+#### 5. Divergent Scenarios (S06, S11, S17), %2 Tie Threshold, and the Faithful $C_6$ Model
+- At $\sigma=0$, $C_1$ diverges from $B_5$ in exactly three scenarios: S06, S11, and S17 (`c2_zero_noise_divergent_scenarios.csv`).
+- **Duration vs. Peak Correction:** In S11-R2 and S06-R3, 14.1% is the total duration share with heading error $> 90^\circ$, whereas $174.9^\circ$ (S11) and $146.3^\circ$ (S06) are the maximum instantaneous heading errors along the respective routes. (The identical 14.1% value is an exact numerical coincidence: 78.4s / 557.5s = 14.06% vs 134.5s / 955.8s = 14.07%).
+- **%2 Indifference Threshold (Ties):**
+  - In S06 under PFL2 ($C_6$), effort scores are R2 = 2.0178, R1 = 2.0396 (+1.08%), and R3 = 2.0553 (+1.86%). All three routes fall within 1.86% of each other—representing an operational tie.
+- **The Faithful Biological Circuit Model ($C_6$: PFL3 + PFL2):**
+  - In Drosophila Central Complex neuroanatomy (Westeinde et al. 2024 Nature), PFL3 never operates in isolation; bilateral PFL2 neurons co-innervate the premotor pathways, firing maximally at $180^\circ$ to penalize backward movement.
+  - The "PFL3-only" model ($C_1$) is an incomplete circuit ablation.
+  - The faithful model ($C_6$, PFL3 + PFL2) matches the geometric heading rule $B_5$ in **31 / 32 (%96.9)** of scenarios ($p = 1.37 \times 10^{-10}$), resolving S11 and S17 completely.
 
-#### 6. Quantitative Proof of $C_7$ Highway Preference
+#### 6. Verified Literature Sources & Corrections
+- **Green et al. 2017 Nature:** Correct DOI is `10.1038/nature22343` (Nature 546:101–106). Status: `Metin içi atıf (PDF tam metin taranmadı)`.
+- **Mussells Pires et al. 2024 Nature:** Correct DOI is `10.1038/s41586-023-07006-3` (Nature 627:828–836). Status: `Metin içi atıf (PDF tam metin taranmadı)`.
+- **Turner-Evans et al. 2020 Neuron:** Correct DOI is `10.1016/j.neuron.2020.08.006`. Status: `Metin içi atıf (PDF tam metin taranmadı)`.
+- **Hulse et al. 2021 eLife:** DOI `10.7554/eLife.66039`. Status: **`DOĞRULANDI (PDF tam metin tarandı)`**.
+  - **$\Delta7$ Neurotransmitter Correction:** $\Delta7$ interneurons are **glutamatergic** (VGlut-positive, inhibitory via GluCl receptors / local microcircuits; Hulse et al. 2021 p.47), NOT GABAergic.
+- **Rayshubskiy et al. 2020 bioRxiv / 2024 eLife:** PFL3 $\rightarrow$ DNa02 premotor connectivity. Status: `Metin içi atıf (Doğrulanmadı)`.
+
+#### 7. Exploratory Assessment of $C_7$ Congruence Readout
+- $C_7$ is officially designated as **`Exploratory (Keşif Amaçlı)`**.
 - Across all 32 scenarios (`c7_speed_highway_analysis.csv`):
-  - $C_7$ Mean Speed: **$53.63\text{ km/h}$** vs $B_1$ (Shortest): **$50.62\text{ km/h}$** ($+3.01\text{ km/h}$ faster) and $B_5$: $52.34\text{ km/h}$.
-  - $C_7$ Highway Distance Share: **$35.82\%$** vs $B_1$: **$30.78\%$** ($+5.04\%$).
-  - $C_7$ Mean Turn Density: **$0.60\text{ turns/km}$** vs $B_1$: **$0.67\text{ turns/km}$** ($-10.4\%$).
-- In Trade-off scenarios ($N=11$, where Shortest $\neq$ Fastest):
-  - $C_7$ matches $B_2$ (Fastest / Highway) in **7 / 11 (63.6%)**, and $B_1$ in only **4 / 11 (36.4%)**.
-  - $C_7$ Mean Speed in Trade-off: **$51.71\text{ km/h}$** vs $B_1$: **$48.25\text{ km/h}$** ($+3.46\text{ km/h}$).
-  - $C_7$ Highway Share in Trade-off: **$33.31\%$** vs $B_1$: **$28.95\%$** ($+4.36\%$).
-- **Conclusion:** $C_7$ does not merely correlate with $B_7$ at 65.6%; its chosen routes are objectively higher-speed and contain a significantly higher proportion of divided highways and expressways.
+  - $C_7$ Highway Distance Share: **$35.82\%$** vs $B_5$ (Geometric Rule): **$35.83\%$** (difference is virtually zero: 0.01%).
+  - $C_7$ Mean Speed: **$53.63\text{ km/h}$** vs $B_1$ (Shortest): **$50.62\text{ km/h}$** ($+3.01\text{ km/h}$).
+  - In Trade-off scenarios ($N=11$), $C_7$ selects $B_2$ (Fastest) in 7/11 (63.6%).
+- Because "highway" was defined using a speed threshold ($\ge 65\text{ km/h}$), this metric carries partial circularity with route speed. $C_7$'s behavior reflects avoidance of sharp angular turns rather than a dedicated highway preference.
