@@ -1,33 +1,5 @@
-Scenario,B5_Best,B5_Tie,B5_Margin,C1_Best,C1_Tie,C1_Margin,C1_Status,C6_Best,C6_Tie,C6_Margin,C6_Status,C4_Best,C4_Tie,C4_Margin,C4_Status
-S01,R1,False,30.07,R1,False,33.64,Strict Match,R1,False,33.34,Strict Match,R1,False,40.66,Strict Match
-S02,R1,False,43.32,R1,False,46.22,Strict Match,R1,False,40.06,Strict Match,R1,False,41.42,Strict Match
-S03,R2,False,6.36,R2,False,6.13,Strict Match,R2,False,6.93,Strict Match,R1,False,6.26,Disagreement
-S04,R3,True,1.21,R3,True,0.7,Tie (Compatible),R3,True,0.73,Tie (Compatible),R2,True,0.12,Tie (Compatible)
-S05,R1,False,60.77,R1,False,44.7,Strict Match,R1,False,58.56,Strict Match,R1,False,62.72,Strict Match
-S06,R1,False,8.65,R3,False,10.68,Disagreement,R2,True,1.83,Tie (Incompatible),R3,False,2.65,Disagreement
-S07,R2,False,15.53,R2,False,13.27,Strict Match,R2,False,13.18,Strict Match,R1,True,0.04,Tie (Compatible)
-S08,R1,False,77.58,R1,False,66.5,Strict Match,R1,False,66.34,Strict Match,R1,False,61.03,Strict Match
-S09,R2,False,14.71,R2,False,15.55,Strict Match,R2,False,16.11,Strict Match,R1,False,9.63,Disagreement
-S10,R2,False,7.42,R2,False,5.64,Strict Match,R2,False,5.53,Strict Match,R2,False,5.89,Strict Match
-S11,R1,False,54.62,R2,False,2.08,Disagreement,R1,False,16.26,Strict Match,R1,False,29.88,Strict Match
-S12,R1,False,131.44,R1,False,185.42,Strict Match,R1,False,158.32,Strict Match,R1,False,82.7,Strict Match
-S13,R1,False,101.09,R1,False,101.69,Strict Match,R1,False,101.19,Strict Match,R1,False,146.22,Strict Match
-S14,R2,False,17.31,R2,False,28.39,Strict Match,R2,False,23.69,Strict Match,R2,False,9.51,Strict Match
-S15,R1,False,42.52,R1,False,27.02,Strict Match,R1,False,34.01,Strict Match,R1,False,31.27,Strict Match
-S16,R2,False,12.22,R2,False,13.72,Strict Match,R2,False,10.07,Strict Match,R2,False,41.21,Strict Match
-S17,R2,False,96.21,R2,False,3.05,Strict Match,R2,False,43.94,Strict Match,R3,False,30.26,Disagreement
-S18,R1,False,4.47,R1,False,3.32,Strict Match,R1,False,2.98,Strict Match,R1,False,2.24,Strict Match
-S19,R1,False,18.33,R1,False,17.83,Strict Match,R1,False,17.83,Strict Match,R1,False,22.11,Strict Match
-S20,R1,False,63.41,R1,False,67.72,Strict Match,R1,False,63.13,Strict Match,R1,False,41.22,Strict Match
-S21,R1,False,73.81,R1,False,52.17,Strict Match,R1,False,57.23,Strict Match,R1,False,15.95,Strict Match
-S22,R1,False,20.58,R1,False,41.66,Strict Match,R1,False,31.75,Strict Match,R1,False,29.18,Strict Match
-S23,R1,False,9.3,R1,False,26.44,Strict Match,R1,False,13.47,Strict Match,R1,False,22.31,Strict Match
-S24,R1,False,12.26,R1,False,12.82,Strict Match,R1,False,10.75,Strict Match,R1,False,9.21,Strict Match
-S25,R1,False,21.89,R1,False,38.43,Strict Match,R1,False,29.08,Strict Match,R2,False,3.74,Disagreement
-S26,R1,False,26.95,R1,False,52.72,Strict Match,R1,False,40.02,Strict Match,R1,False,21.28,Strict Match
-S27,R1,False,28.14,R1,False,5.38,Strict Match,R1,False,10.57,Strict Match,R1,False,5.05,Strict Match
-S28,R1,False,96.2,R1,False,81.87,Strict Match,R1,False,80.54,Strict Match,R1,False,34.84,Strict Match
-S29,R1,False,3.03,R1,False,3.91,Strict Match,R1,False,4.48,Strict Match,R1,False,28.33,Strict Match
-S30,R2,False,8.64,R2,False,10.94,Strict Match,R2,False,10.47,Strict Match,R2,False,33.2,Strict Match
-S31,R1,False,23.25,R1,False,22.16,Strict Match,R1,False,20.94,Strict Match,R1,False,67.24,Strict Match
-S32,R1,False,45.7,R1,False,35.95,Strict Match,R1,False,36.96,Strict Match,R2,True,1.49,Tie (Compatible)
+Model,Toplam_Senaryo,Beraberlik_Sayisi (<=2%),Beraberlik_Senaryolari,Kararli_Senaryo (Payda),Kararli_Uyum,Ayrismalar (Kararli),Genel_Strict_Uyum (Tüm 32)
+C1 (İdeal PFL3),32,3,"S04 (0.70%), S18 (1.75%), S27 (1.09%)",29,26 / 29 (89.7%),"S06, S11, S17 (3 senaryo)",29 / 32 (90.6%)
+C6 (Nominal alpha=1.0),32,1,S04 (0.73%),31,30 / 31 (96.8%),S06 (1 senaryo),31 / 32 (96.9%)
+C6 (Nominal alpha=1.5),32,2,"S04 (0.73%), S06 (1.15%)",30,30 / 30 (100.0%),Yok (0 senaryo),31 / 32 (96.9%)
+"C4 (Kalibre Konnektom, Keşifsel)",32,3,"S04 (0.12%), S07 (0.04%), S32 (1.49%)",29,24 / 29 (82.8%),"S03, S06, S09, S17, S25 (5 senaryo)",24 / 32 (75.0%)

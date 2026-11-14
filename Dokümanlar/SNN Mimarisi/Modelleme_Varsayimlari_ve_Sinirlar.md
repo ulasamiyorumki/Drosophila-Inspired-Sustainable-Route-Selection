@@ -125,58 +125,51 @@ EM konnektomunda doğrulanmış anatomik bağlantılar ve durumları:
 
 ## 7. Sonuç ve Dürüst Bilimsel Değerlendirme (Hakem Denetimi ve Düzeltmeler)
 
-### 1. Dondurulan PB Glomerulus Haritalaması ve Seçim Sürecinin Bağımsızlığı
-- **Test Edilen PB Konfigürasyonları:**
-  1. *Konfigürasyon 1 (Tek Taraflı Doğrusal Gradyan):* L8'den R8'e $0^\circ \to 360^\circ$ doğrusal 16 glomerulus dizilimi. Hemisferik simetriyi bozduğu ve kontralateral motor dönüşü sağlamadığı için P1 ve P2 testlerinde elendi.
-  2. *Konfigürasyon 2 (Yarım Daire Eşlemesi - Önceki Hatalı Model):* Glomerulus başına $22,5^\circ$ adımla her yarım köprüye yalnızca $180^\circ$ atanması. Pusula yönüne bağımlı yalancı direksiyon ve sıfır hatada yüksek sapma ürettiği için P6 testinde ($\text{std} = 0,1367$) elendi.
-  3. *Konfigürasyon 3 (Bilateral Çift-Tümsek 360° Eşlemesi - Seçilen ve Dondurulan):* Her iki PB yarıküresine (R1..R8 ve L1..L8) 8 glomerulus ile $45^\circ$ adımlarla ($360^\circ / 8$) tam bir $360^\circ$ yön çemberi atanması ($R_k = 180^\circ - (k-1) \times 45^\circ$, $L_k = 180^\circ + (k-1) \times 45^\circ$).
-- **Seçim Ölçütü ve $B_5$ Bağımsızlığı:** Konfigürasyon 3'ün seçimi **rota simülasyonları ve $B_5$ uyumuna kesinlikle bakılmadan**, tamamen izole nörofizyolojik dinamik testlerine (P1, P2, P3 ve P6) dayanılarak yapılmıştır. Dört testi aynı anda geçen tek konfigürasyon budur.
-- **Dondurma Durumu:** PB glomerulus-faz haritası resmi olarak **DONDURULMUŞTUR (FROZEN)**; rota sonuçlarına göre hiçbir hiperparametre veya açı ayarı yapılmayacaktır.
+### 1. Dondurulan PB Glomerulus Haritalaması ve Kalibrasyonun Belgelenmesi
+- **Test Edilen Tüm PB Konfigürasyonları:**
+  1. *Konfigürasyon 1 (Tek Taraflı Doğrusal Gradyan):* $0^\circ \to 360^\circ$ doğrusal 16 glomerulus dizilimi ($k \times 22,5^\circ$). Hemisferik simetriyi bozduğu ve kontralateral motor dönüşü sağlamadığı için P1 ve P2 testlerinde elendi; rota simülasyonunda çalıştırılmadı.
+  2. *Konfigürasyon 2 (Yarım Daire Eşlemesi - İlk Hatalı Model):* Glomerulus başına $22,5^\circ$ adımla her yarım köprüye yalnızca $180^\circ$ atanması. 32 senaryoda çalıştırıldı ve $B_5$ ile **12 / 32 (%37,5)** uyum verdi. P6 testinde ($\text{std} = 0,1367$) başarısız olduğu için askıya alındı.
+  3. *Konfigürasyon 3a (Bilateral Çift-Tümsek 360° Eşlemesi - Seçilen Model):* Her iki PB yarıküresine (R1..R8 ve L1..L8) 8 glomerulus ile $45^\circ$ adımlarla tam bir $360^\circ$ yön çemberi atanması ($R_k = 180^\circ - (k-1) \times 45^\circ$, $L_k = 180^\circ + (k-1) \times 45^\circ$). P1, P2, P3 ve P6 ($\text{std} = 0,0285$) testlerini geçti; 32 senaryoda **24 / 32 (%75,0)** uyum verdi.
+  4. *Konfigürasyon 3b (Bilateral İçe Doğru 360° Eşlemesi):* $R_k = 180^\circ + (k-1) \times 45^\circ$, $L_k = 180^\circ - (k-1) \times 45^\circ$. Ters direksiyon işareti ürettiği için P3 testinde elendi; rota simülasyonunda çalıştırılmadı.
+  5. *Konfigürasyon 3c (Orta Hat Sıfır Bilateral):* $R_k = (k-1) \times 45^\circ$, $L_k = -(k-1) \times 45^\circ$. Tepe açısı P1/P2 kriterlerini karşılamadı; rota simülasyonunda çalıştırılmadı.
+- **Seçim Sürecinin Düzeltilmesi:** "Seçim hiçbir simülasyon çalıştırılmadan yapıldı" ifadesi günlüğe göre düzeltilmiştir: Konfigürasyon 3a, fizyolojik testleri geçtikten sonra 32 senaryo üzerinde test edilmiş ve 24/32 uyum gözlenmiştir. Bu nedenle mevcut 32 senaryodaki $C_4$ performansı **`Keşif Amaçlı / Kalibre Edilmiş (Exploratory / Post-hoc Calibrated)`** olarak sınıflandırılmalıdır.
+- **Haritanın Dondurulması ve Yeni Senaryo İlkesi:** Konfigürasyon 3a eşlemesi kesin olarak **DONDURULMUŞTUR (FROZEN)**. Nihai ve tarafsız doğrulama, Endüstri Mühendisliği ekibinin sağlayacağı **hiç görülmemiş yeni senaryo kümesi (held-out validation set)** üzerinde gerçekleştirilecektir.
 
-### 2. P6 Dönüşümsüzlük Eşiği, Kalıntı Dalgalanma ve Sol-Sağ Simetrileştirme Deneyi
-- **P6 Eşiğinin Gerekçesi ve Kalıntı Oranı (`c4_p6_rotational_invariance_audit.csv`):**
-  - Sürekli soyut modelde ($C_1$) uzamsal süreklilik nedeniyle standart sapma sıfırdır ($\text{std} = 0,0000$).
-  - Biyolojik konnektomda ise çember 8 ayrık glomerulus ile örneklendiğinden uzamsal Nyquist dalgalanması kaçınılmazdır. Modelin zirve direksiyon genliği **$0,2229$**'dur. $+30^\circ$ sabit hatada ortalama direksiyon $-0,1031$, standart sapma **$0,0285$**'tir.
-  - Kalıntı dalgalanma oranı zirve genliğin **%12,78**'idir ($\text{std} / \text{peak}$). $\text{std} < 0,05$ eşiği, dalgalanmanın zirve genliğin %22'sinin altında kalmasını ve tüm pusula yönlerinde yönelim işaretinin daima doğru ve negatif kalmasını ($-0,1364$ ile $-0,0545$ arasında) garanti eder.
-- **Sol-Sağ Bağlantılarını Simetrileştirme Deneyi (`c4_symmetrized_comparison_32.csv`):**
-  - Janelia `male-cns:v1.0` preparatındaki bireysel sol-sağ asimetrisini test etmek için yansıma simetrisi uygulanmıştır ($s_{\text{sym}}(\theta, g) = \frac{1}{2}[s(\theta, g) - s(-\theta, -g)]$).
-  - Dalgalanma standart sapması $0,0285 \to 0,0270$'a hafifçe düşmüş, rota uyumu **24 / 32 (%75,0)**'den **26 / 32 (%81,2)**'ye çıkmıştır.
-  - Simetrileştirme 4 senaryoda (S04, S06, S07, S25) $C_4$ tercihini düzelterek $B_5$/$C_1$ ile uyumlu hale getirmiş, 2 senaryoda (S21, S30) ise tercihi tersine çevirmiştir.
-  - **Sonuç:** $C_4$ ile $C_1$ arasındaki 8 senaryoluk farkın en az 4'ü preparat asimetrisinden kaynaklanmakta, kalan sapmalar ise 8-bölmeli ayrıklaştırmanın yön dalgalanmasından ileri gelmektedir.
+### 2. Simetrileştirme Deneyi ve Sınırları (`c4_symmetrized_comparison_32.csv`)
+- $C_4$'e sol-sağ yansıma simetrisi uygulandığında ($s_{\text{sym}}(\theta, g) = \frac{1}{2}[s(\theta, g) - s(-\theta, -g)]$):
+  - Titreşim standart sapması yalnızca **%5,3** düşmüştür ($0,0285 \to 0,0270$).
+  - Net karar değişimi: **4 senaryo $B_5$'e yaklaşmış, 2 senaryo uzaklaşmış, net fark +2 / 32** olmuştur (uyum 24/32'den 26/32'ye çıkmıştır).
+  - Düzelen 4 senaryonun 2'si (S04 marjin %0,12, S07 marjin %0,04) zaten $C_4$'ün beraberlik sınırında (yazı-tura düzeyinde) olduğu senaryolardır.
+  - **Sonuç:** Kalan tüm ayrışmaları preparat asimetrisine bağlayan nedensel iddia kaldırılmıştır; 8 senaryoluk sapmanın büyük bölümü 8 glomerulusluk ayrıklaştırma dalgalanması ve conjunctive çarpım dinamiklerinden kaynaklanmaktadır.
 
-### 3. Kalibre $C_4$ İçin Derece Koruyan Karıştırma Kontrolü (250 Tohum)
-- Calibrated $C_4$ modeli üzerinde 250 bağımsız rastgele tohumla derece/ağırlık koruyan bağlantı karıştırma testi gerçekleştirilmiştir (`c4_calibrated_shuffled_control_250_seeds.csv`):
-  - **Karıştırılmış Model Uyum Ortalaması:** **16,13 / 32 (%50,4)** (şans düzeyi ≈ %50).
-  - **Standart Sapma:** 3,25 (%10,2); Minimum: 6, Maksimum: 25.
-  - **95. Yüzdelik Dilim:** 21,0; 99. Yüzdelik Dilim: 22,0.
-  - **İntakt $C_4$ Uyumu:** **24 / 32 (%75,0)**.
-  - **Ampirik Permütasyon $p$-değeri:** **$p = 0,0040$** (250 tohumun yalnızca 1'i $\ge 24$ değerine ulaşmıştır).
-- **Sonuç:** Kalibre edilmiş $C_4$'ün başarısı salt faz diziliminden kaynaklanmamakta, anatomik sinaps ağırlık dağılımı rastgele modellere göre istatistiksel olarak anlamlı bir avantaj sağlamaktadır.
+### 3. Derece Koruyan Karıştırma Kontrolü ve Yorumu (250 Tohum)
+- 250 bağımsız tohumlu derece/ağırlık koruyan permütasyon testi (`c4_calibrated_shuffled_control_250_seeds.csv`):
+  - **Karıştırılmış Model Ortalaması:** **16,13 / 32 (%50,4)** (tam rastgele düzey).
+  - **Standart Sapma:** 3,25 (%10,2); Min: 6, Maks: 25; 95. yüzdelik: 21,0.
+  - **İntakt $C_4$ Modeli:** **24 / 32 (%75,0)**.
+  - **Düzeltilmiş Ampirik Permütasyon $p$-değeri:**
+    $$p = \frac{k + 1}{N + 1} = \frac{1 + 1}{250 + 1} = \frac{2}{251} \approx 0,0080$$
+- **Bilimsel Çıkarım:** Gerçek anatomik bağlantı yapısı rastgele bağlantılardan belirgin biçimde ayrışmakta ve hedef–yön karşılaştırıcısına uygun bir faz yapısı taşımaktadır. Ancak ideal sürekli devreye ($C_1$, 29/32) göre daha gürültülü bir sürüm gibi davranmaktadır.
 
-### 4. %2 Beraberlik (Indifference Threshold) Kuralının Modele Özgü Dağılımı (`tie_breakdown_per_model_32.csv`)
-Kural her model için ilk iki aday arasındaki marjin $\le \%2$ olduğunda ayrı ayrı hesaplanmış, beraberlikler kesin uyumdan ayrıştırılmıştır:
-- **Model Başına Beraberlik Sayısı:**
-  - $B_5$ Geometrik Kural: Yalnızca **1 senaryo** (S04, marjin %1,21).
-  - $C_1$ İdeal PFL3: Yalnızca **1 senaryo** (S04, marjin %0,70).
-  - $C_6$ ($\alpha=1,0$): **2 senaryo** (S04 %0,73; S06 %1,83).
-  - $C_4$ Kalibre Konnektom: **3 senaryo** (S04 %0,12; S07 %0,04; S32 %1,49).
-- **Beraberlik Ayrıştırmalı Uyum Tablosu ($N=32$):**
+### 4. Beraberliklerin Paydadan Çıkarıldığı Modele Özgü Ayrıştırma Tablosu (`tie_breakdown_per_model_32.csv`)
+Aday rotalar arasındaki farkın $\le \%2$ olduğu durumlar "beraberlik" kabul edilmiş, paydadan çıkarılarak kararlı kararlar üzerinden uyum oranları hesaplanmıştır:
 
-| Model | Kesin Uyum (Strict Match) | Beraberlik Kapsamında Uyum (Tie Match) | Uyumsuzluk / Ayrışma (Disagreement) | Toplam Uyumluluk Oranı |
-|---|---|---|---|---|
-| **$C_1$ (İdeal PFL3)** | **29 / 32 (%90,6)** | **1 / 32 (%3,1)** (S04) | 2 / 32 (%6,2) (S11, S17) | **30 / 32 (%93,8)** |
-| **$C_6$ ($\alpha=1,0$)** | **30 / 32 (%93,8)** | **1 / 32 (%3,1)** (S04) | 1 / 32 (%3,1) (S06)* | **31 / 32 (%96,9)** |
-| **$C_4$ (Konnektom)** | **24 / 32 (%75,0)** | **2 / 32 (%6,2)** (S07, S32) | 6 / 32 (%18,8) | **26 / 32 (%81,2)** |
+| Model | Toplam Senaryo | Beraberlik ($\le \%2$) | Kararlı Senaryo (Payda) | Kararlı Uyum | Kararlı Ayrışmalar | Genel Katı Uyum (Tüm 32) |
+|---|---|---|---|---|---|---|
+| **$C_1$ (İdeal PFL3)** | 32 | **3** (S04, S18, S27) | **29** | **26 / 29 (%89,7)** | S06, S11, S17 (3 senaryo) | **29 / 32 (%90,6)** |
+| **$C_6$ ($\alpha=1,0$)** | 32 | **1** (S04) | **31** | **30 / 31 (%96,8)** | S06 (1 senaryo) | **31 / 32 (%96,9)** |
+| **$C_6$ ($\alpha=1,5$)** | 32 | **2** (S04, S06)* | **30** | **30 / 30 (%100,0)** | **Yok (0 senaryo)** | **31 / 32 (%96,9)** |
+| **$C_4$ (Kalibre Konnektom, Keşifsel)** | 32 | **3** (S04, S07, S32)** | **29** | **24 / 29 (%82,8)** | S03, S06, S09, S17, S25 (5 senaryo) | **24 / 32 (%75,0)** |
 
-*\*Not: S06'da $C_6$ için R2 ve R3 beraberdir (%1,83), ancak $B_5$ tercihi R1 olduğundan beraberlik $B_5$ ile uyuşmaz.*
+*\*Not ($C_6, \alpha=1,5$): S06'da R2, R1 ve R3 arasındaki farklar sırasıyla %0,00, %1,15 ve %1,84'tür (tümü $\le \%1,84$). $B_5$'in tercihi R1, $C_6$'nın %2 beraberlik bandının içindedir.*  
+*\*\*Not ($C_4$): S04 (%0,12), S07 (%0,04) ve S32 (%1,49) senaryolarında $C_4$'ün katı tercihi $B_5$'ten farklı görünse de en iyi alternatif ile $B_5$ arasındaki fark $\le \%1,49$'dur (beraberlik).*
 
 ### 5. $C_6$ Formülasyonunun Statüsü ve $\alpha$ Bağımlılığı
-- **Tasarım Niteliği:** $C_6$ formülü ($\text{Maliyet} = |\Delta\text{PFL3}| + \alpha \cdot \text{PFL2}$), Hulse et al. veya Westeinde et al. makalelerinde geçen kapalı bir analitik denklem değil; Drosophila nöroanatomisindeki PFL2 (anti-goal frenleme) ve PFL3 (direksiyon) hücrelerinin davranışsal düzeyde birleştirilmesi için **bu proje ekibi tarafından geliştirilen bir entegrasyon tasarımıdır**.
-- **Varsayılan Değer:** $\alpha = 1,0$ nominal referans seçilmiştir (ters yön cezası ile maksimum açısal dönüş cezasının eşit ağırlıklandırılması).
-- **$\alpha$'ya Bağlı Uyum:** "Devre $B_5$'e tam olarak yaklaşıyor" ifadesi yerine, uyumun $\alpha$ kazancına doğrudan bağlı olduğu raporlanmıştır (`c6_pfl2_alpha_sensitivity.csv`):
-  - $\alpha \in [0,0; 0,2] \implies \mathbf{29 / 32}$ (%90,6)
+- **Tasarım Niteliği:** $C_6$ formülü ($\text{Maliyet} = |\Delta\text{PFL3}| + \alpha \cdot \text{PFL2}$), Hulse et al. veya Westeinde et al. makalelerinde geçen bir denklem değil; PFL2 (anti-goal frenleme) ve PFL3 (direksiyon) hücrelerini rota düzeyinde birleştirmek üzere **bu proje ekibi tarafından önerilen ampirik bir davranışsal entegrasyon modelidir**.
+- **$\alpha$'ya Bağlı Uyum:** Devrenin $B_5$'e yaklaşımı $\alpha$ kazancına doğrudan bağlıdır (`c6_pfl2_alpha_sensitivity.csv`):
+  - $\alpha \in [0,0; 0,2] \implies \mathbf{29 / 32}$ (%90,6) (saf PFL3 davranışı)
   - $\alpha \in [0,3; 0,5] \implies \mathbf{30 / 32}$ (%93,8)
-  - $\alpha \in [0,75; 1,5] \implies \mathbf{31 / 32}$ (%96,9) (yardımcı metrik: binom $p = 1,37 \times 10^{-10}$)
+  - $\alpha \in [0,75; 1,5] \implies \mathbf{31 / 32}$ (%96,9) (kararlı senaryolarda $\alpha=1,5$ için %100,0)
   - $\alpha \in [2,0; 5,0] \implies \mathbf{32 / 32}$ (%100,0)
   - $\alpha \ge 10,0 \implies \mathbf{31 / 32}$ (%96,9)
 

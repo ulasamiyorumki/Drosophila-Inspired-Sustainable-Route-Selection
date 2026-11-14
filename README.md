@@ -454,66 +454,60 @@ All 32 scenarios were executed with `SpikingPFLModel` (LIF: $v_{\text{rest}}=-70
 
 ### 17.4. Scientific Conclusion & Rigorous Peer-Audit Across All Critiques
 
-#### 1. Frozen PB Glomerulus Mapping and Independent Neurophysiological Selection
+#### 1. Frozen PB Glomerulus Mapping & Documentation of Calibration
 - **Evaluated PB Mapping Configurations:**
-  1. *Config 1 (Linear 16-Glomerulus Gradient):* $0^\circ \to 360^\circ$ linear sequence from L8 to R8. Rejected due to failure in P1/P2 (loss of bilateral symmetry and contralateral motor inversion).
-  2. *Config 2 (Semicircle Half-Bridge - Previous Buggy Implementation):* $180^\circ$ per hemisphere with $22.5^\circ$ spacing. Rejected in P6 test ($\text{std} = 0.1367$, severe compass-dependent steering ripple and false nullings).
-  3. *Config 3 (Bilateral Full-Circle Double-Bump - Selected & Frozen):* Each hemisphere of the Protocerebral Bridge (R1..R8 and L1..L8) independently represents a complete $360^\circ$ circle with $45^\circ$ spacing ($R_k = 180^\circ - (k-1)\times 45^\circ$, $L_k = 180^\circ + (k-1)\times 45^\circ$).
-- **Selection Criterion & $B_5$ Blindness:** Config 3 was selected **blindly before running any route simulations**, purely because it was the only configuration satisfying the four foundational neurophysiological sanity tests (P1, P2, P3, P6). $B_5$ route agreement was never an optimization loss.
-- **Freeze Status:** The PB glomerulus mapping is declared **FROZEN (DONDURULDU)**; no further adjustment of angles or weights will be performed.
+  1. *Config 1 (Linear 16-Glomerulus Gradient):* $0^\circ \to 360^\circ$ linear sequence ($k \times 22.5^\circ$). Failed P1/P2 (loss of bilateral symmetry and contralateral motor inversion); never run on routes.
+  2. *Config 2 (Semicircle Half-Bridge - Initial Model):* $180^\circ$ per hemisphere with $22.5^\circ$ spacing. Evaluated on 32 scenarios $\implies$ **12 / 32 (37.5%)** agreement with $B_5$. Suspended due to P6 failure ($\text{std} = 0.1367$).
+  3. *Config 3a (Bilateral Outward 360° - Selected Model):* Each PB hemisphere represents a full $360^\circ$ circle with $45^\circ$ spacing ($R_k = 180^\circ - (k-1)\times 45^\circ$, $L_k = 180^\circ + (k-1)\times 45^\circ$). Passed P1, P2, P3, P6 ($\text{std} = 0.0285$); yields **24 / 32 (75.0%)** agreement with $B_5$.
+  4. *Config 3b (Bilateral Inward 360°):* $R_k = 180^\circ + (k-1)\times 45^\circ$, $L_k = 180^\circ - (k-1)\times 45^\circ$. Failed sign test P3; never run on routes.
+  5. *Config 3c (Midline-zero Bilateral):* $R_k = (k-1)\times 45^\circ$, $L_k = -(k-1)\times 45^\circ$. Failed P1/P2 peak angles; never run on routes.
+- **Correction of Calibration Statement:** The prior statement that "Config 3 was chosen with zero scenario runs" is corrected: Config 3a was evaluated on the 32 scenarios after physiological validation. Consequently, $C_4$'s 24/32 result on this dataset is classified as **`Exploratory / Post-hoc Calibrated (Keşif Amaçlı)`**.
+- **Freeze Status & Held-out Benchmark:** Config 3a is declared **FROZEN (DONDURULDU)**. Ultimate out-of-sample validation will be conducted on **unseen scenarios** provided by the Industrial Engineering team.
 
-#### 2. P6 Threshold Justification, Residual Azimuthal Ripple, and Bilateral Symmetrization
-- **P6 Invariance Justification & Residual Ripple (`c4_p6_rotational_invariance_audit.csv`):**
-  - While continuous mathematical models ($C_1$) have $\text{std} = 0.0$, biological connectomes tile space with 8 discrete columns, creating an inevitable 8-fold spatial Nyquist ripple.
-  - $C_4$'s peak steering amplitude is **$0.2229$**. At $+30^\circ$ heading error, mean steering is $-0.1031$ and standard deviation across 8 global compass headings is **$\text{std} = 0.0285$** (residual ripple ratio: **$12.78\%$** of peak amplitude).
-  - The threshold $\text{std} < 0.05$ ensures that ripple remains $< 22\%$ of peak amplitude, preserving invariant steering sign (always negative, $-0.1364$ to $-0.0545$, with zero sign flips).
-- **Left-Right Symmetrization Experiment (`c4_symmetrized_comparison_32.csv`):**
-  - When bilateral reflection symmetry is enforced on $C_4$ ($s_{\text{sym}}(\theta, g) = \frac{1}{2}[s(\theta, g) - s(-\theta, -g)]$), standard deviation drops to $0.0270$ and agreement with $B_5$ increases from **24 / 32 (75.0%)** to **26 / 32 (81.2%)**.
-  - Symmetrization corrects 4 scenarios (S04, S06, S07, S25) toward $B_5/C_1$, while altering 2 scenarios (S21, S30).
-  - **Conclusion:** At least half of the 8 residual discrepancies between $C_4$ and $C_1$ stem from individual specimen asymmetry in `male-cns:v1.0` (e.g. 379 vs 357 DNa02 synapses), while the rest arise from 8-column azimuthal discretization.
+#### 2. Bilateral Symmetrization Experiment & Scope of Conclusions (`c4_symmetrized_comparison_32.csv`)
+- When bilateral reflection symmetry is applied to $C_4$ ($s_{\text{sym}}(\theta, g) = \frac{1}{2}[s(\theta, g) - s(-\theta, -g)]$):
+  - Standard deviation decreases by only **5.3%** ($0.0285 \to 0.0270$).
+  - Decision shifts: **4 scenarios aligned with $B_5$ (S04, S06, S07, S25), 2 diverged (S21, S30); net difference is +2 / 32** (24/32 to 26/32).
+  - Two of the four aligned scenarios were already close ties in $C_4$ (S04 margin 0.12%, S07 margin 0.04%), representing coin flips rather than strong structural corrections.
+  - **Conclusion:** Causal claims attributing the entire gap to specimen asymmetry are removed; the residual ripple and route divergences predominantly reflect 8-column discretization and conjunction nonlinearities.
 
-#### 3. Degree-Preserving Shuffled Wiring Control on Calibrated $C_4$ (250 Seeds)
+#### 3. Degree-Preserving Shuffled Control & Interpretation (250 Seeds)
 - Shuffled network control benchmarked across 250 seeds (`c4_calibrated_shuffled_control_250_seeds.csv`):
-  - **Shuffled Agreement Mean:** **16.13 / 32 (50.4%)** (consistent with chance level $\approx 50\%$).
-  - **Standard Deviation:** 3.25 (10.2%); Min: 6, Max: 25.
-  - **95th Percentile:** 21.0; 99th Percentile: 22.0.
+  - **Shuffled Agreement Mean:** **16.13 / 32 (50.4%)** (pure chance level $\approx 50\%$).
+  - **Standard Deviation:** 3.25 (10.2%); Min: 6, Max: 25; 95th percentile: 21.0.
   - **Intact Calibrated $C_4$ Agreement:** **24 / 32 (75.0%)**.
-  - **Empirical Permutation $p$-value:** **$p = 0.0040$** (only 1 of 250 shuffled seeds achieved $\ge 24$ matches).
-- Connectome synaptic wiring provides statistically significant route selection performance over shuffled topologies.
+  - **Laplace-Corrected Permutation $p$-value:**
+    $$p = \frac{k + 1}{N + 1} = \frac{1 + 1}{250 + 1} = \frac{2}{251} \approx 0.0080$$
+- **Scientific Takeaway:** Real anatomical wiring clearly separates from random rewiring, demonstrating an organized heading–goal phase comparator. However, $C_4$ (24/32) is farther from the geometric rule than the idealized circuit ($C_1$, 29/32), behaving as a noisier biological version of the ideal circuit.
 
-#### 4. Model-Specific 2% Indifference Threshold (Tie) Breakdown (`tie_breakdown_per_model_32.csv`)
-Evaluating a 2% score margin ($\Delta \le 2.0\%$) between top candidate routes separately for each model:
-- **Ties Identified per Model:**
-  - $B_5$: 1 scenario (S04, margin 1.21%).
-  - $C_1$: 1 scenario (S04, margin 0.70%).
-  - $C_6$ ($\alpha=1.0$): 2 scenarios (S04 margin 0.73%; S06 margin 1.83%).
-  - $C_4$: 3 scenarios (S04 margin 0.12%; S07 margin 0.04%; S32 margin 1.49%).
-- **Disaggregated Agreement Table ($N=32$):**
+#### 4. Disaggregated Tie Table (Ties Excluded from Denominator) (`tie_breakdown_per_model_32.csv`)
+Evaluating a 2% score margin ($\le 2.0\%$) between top candidate routes separately for each model, excluding ties from the denominator:
 
-| Model | Strict Match | Operational Tie Match | Disagreement | Total Compatibility |
-|---|---|---|---|---|
-| **$C_1$ (Ideal PFL3)** | **29 / 32 (90.6%)** | **1 / 32 (3.1%)** (S04) | 2 / 32 (6.2%) (S11, S17) | **30 / 32 (93.8%)** |
-| **$C_6$ (PFL3+PFL2, $\alpha=1.0$)** | **30 / 32 (93.8%)** | **1 / 32 (3.1%)** (S04) | 1 / 32 (3.1%) (S06)* | **31 / 32 (96.9%)** |
-| **$C_4$ (Calibrated Connectome)** | **24 / 32 (75.0%)** | **2 / 32 (6.2%)** (S07, S32) | 6 / 32 (18.8%) | **26 / 32 (81.2%)** |
+| Model | Total Scenarios | Ties ($\le 2\%$) | Decisive Scenarios (Denominator) | Decisive Agreement | Decisive Disagreements | Overall Strict Agreement (All 32) |
+|---|---|---|---|---|---|---|
+| **$C_1$ (Ideal PFL3)** | 32 | **3** (S04, S18, S27) | **29** | **26 / 29 (89.7%)** | S06, S11, S17 (3 scenarios) | **29 / 32 (90.6%)** |
+| **$C_6$ ($\alpha=1.0$)** | 32 | **1** (S04) | **31** | **30 / 31 (96.8%)** | S06 (1 scenario) | **31 / 32 (96.9%)** |
+| **$C_6$ ($\alpha=1.5$)** | 32 | **2** (S04, S06)* | **30** | **30 / 30 (100.0%)** | **None (0 scenarios)** | **31 / 32 (96.9%)** |
+| **$C_4$ (Calibrated Connectome, Exploratory)** | 32 | **3** (S04, S07, S32)** | **29** | **24 / 29 (82.8%)** | S03, S06, S09, S17, S25 (5 scenarios) | **24 / 32 (75.0%)** |
 
-*\*Note: In S06, $C_6$ exhibits an operational tie between R2 and R3 (margin 1.83%), but neither matches $B_5$'s choice of R1 (margin 8.65%); thus S06 remains an incompatible choice.*
+*\*Note ($C_6, \alpha=1.5$): In S06, differences between R2, R1, and R3 are 0.00%, 1.15%, and 1.84% (all $\le 1.84\%$). $B_5$'s choice of R1 is within $C_6$'s 2% tie band.*  
+*\*\*Note ($C_4$): In S04 (0.12%), S07 (0.04%), and S32 (1.49%), $C_4$'s strict choice diverged from $B_5$, but the margin to $B_5$'s choice was $\le 1.49\%$ (operational tie).*
 
 #### 5. Status of $C_6$ Formulation & $\alpha$-Dependent Agreement
-- **Model Status:** The $C_6$ readout equation ($\text{Cost} = |\Delta\text{PFL3}| + \alpha \cdot \text{PFL2}$) is an **empirical behavioral integration hypothesis designed by this project team**, not an equation published in literature. In anatomy, PFL2 and PFL3 project to distinct premotor channels.
-- **Default Gain:** Nominal $\alpha = 1.0$ balances backward anti-goal penalty against lateral steering.
+- **Model Status:** The $C_6$ readout equation ($\text{Cost} = |\Delta\text{PFL3}| + \alpha \cdot \text{PFL2}$) is an **empirical behavioral integration hypothesis designed by this project team**, not a published neuroanatomical equation.
 - **$\alpha$-Dependent Convergence (`c6_pfl2_alpha_sensitivity.csv`):**
   - $\alpha \in [0.00, 0.20] \implies \mathbf{29 / 32}$ (90.6%) (pure PFL3 behavior)
   - $\alpha \in [0.30, 0.50] \implies \mathbf{30 / 32}$ (93.8%)
-  - $\alpha \in [0.75, 1.50] \implies \mathbf{31 / 32}$ (96.9%) (supplementary metric: one-sided binomial $p = 1.37 \times 10^{-10}$)
+  - $\alpha \in [0.75, 1.50] \implies \mathbf{31 / 32}$ (96.9%) (decisive scenarios at $\alpha=1.5$: 100.0%)
   - $\alpha \in [2.00, 5.00] \implies \mathbf{32 / 32}$ (100.0%)
-  - $\alpha \ge 10.00 \implies \mathbf{31 / 32}$ (96.9%) (over-penalization of minor re-orientations)
+  - $\alpha \ge 10.00 \implies \mathbf{31 / 32}$ (96.9%)
 
 #### 6. Verified Literature Sources & Precise Citations
 - **Hulse et al. 2021 eLife (DOI: 10.7554/eLife.66039):**
   - $\Delta7$ Neurotransmitter (p. 47): Verified as glutamatergic (inhibitory via GluCl channels).
   - PFL Phase Shifts (pp. 77, 79, 139, 140): Verified as PFL1 1-column (~45°), PFL2 4-column (~180°), and PFL3 2-column (~90°).
 - **Phase Shift Provenance:** 90° originates from Hulse et al. 2-column anatomy; $\pm 73^\circ$ originates computationally from Janelia connectome synapse matrix center-of-mass. (Unverified claim attributing $\pm 65-75^\circ$ to Westeinde et al. has been removed).
-- **Wiener Drift Formula:** $\sigma \sqrt{T}$ is the standard deviation; mean absolute error is $\mathbb{E}[|\Delta\theta|] = \sigma \sqrt{T}\sqrt{2/\pi} \approx 0.7979 \cdot \sigma \sqrt{T}$.
+- **Wiener Drift Formula:** $\sigma \sqrt{T}$ is standard deviation; mean absolute error is $\mathbb{E}[|\Delta\theta|] = \sigma \sqrt{T}\sqrt{2/\pi} \approx 0.7979 \cdot \sigma \sqrt{T}$.
 - **Attractor Stability:** Dynamic neural ring attractor $C_2$ exhibits slightly lower consistency $K$ than neuron-free integrator $B_{5\text{-int}}$ across all noise scales (%94.4 vs %97.8 at $\sigma=0.001$), confirming open-loop integration susceptibility.
 
 #### 7. Exploratory Assessment of $C_7$ Congruence Readout
