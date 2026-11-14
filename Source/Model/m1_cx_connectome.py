@@ -71,17 +71,18 @@ class ConnectomePFLModel:
         meta_fc2['col'] = meta_fc2['instance'].apply(parse_fc2_col)
 
         # 2. Anatomical Phase Mapping
-        # Green et al. 2017 & Turner-Evans 2020:
-        # Glomeruli R1..R8 map from +22.5 deg to +180 deg
-        # Glomeruli L1..L8 map from -22.5 deg to -180 deg
-        glom_angles = {
-            'R1': np.radians(22.5),  'R2': np.radians(45.0),  'R3': np.radians(67.5),  'R4': np.radians(90.0),
-            'R5': np.radians(112.5), 'R6': np.radians(135.0), 'R7': np.radians(157.5), 'R8': np.radians(180.0),
-            'L1': np.radians(-22.5), 'L2': np.radians(-45.0), 'L3': np.radians(-67.5), 'L4': np.radians(-90.0),
-            'L5': np.radians(-112.5),'L6': np.radians(-135.0),'L7': np.radians(-157.5),'L8': np.radians(-180.0)
-        }
+        # In Drosophila Central Complex (Green et al. 2017 Nature, Turner-Evans et al. 2020 Neuron):
+        # Each hemisphere of the Protocerebral Bridge (R1..R8 and L1..L8) represents a full 360-degree
+        # azimuthal circle tiled by 8 functional glomeruli with 45-degree steps.
+        # Moving outward from midline (R1/L1) to lateral edges (R8/L8), angles advance symmetrically:
+        # R_k: 180° - (k - 1) * 45°
+        # L_k: 180° + (k - 1) * 45°
+        glom_angles = {}
+        for k in range(1, 9):
+            glom_angles[f'R{k}'] = np.radians((180.0 - (k - 1) * 45.0) % 360.0)
+            glom_angles[f'L{k}'] = np.radians((180.0 + (k - 1) * 45.0) % 360.0)
 
-        # FB columns C1..C9 (C5 is midline = 0 rad, Mussells Pires 2024)
+        # FB columns C1..C9 (C5 is midline = 0 rad, Mussells Pires 2024 Nature)
         col_angles = {f'C{i}': (i - 5) * np.radians(45.0) for i in range(1, 10)}
 
         self.epg_bodies = sorted(meta_epg['bodyId'].tolist())
