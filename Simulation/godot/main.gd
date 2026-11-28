@@ -193,7 +193,7 @@ func _build_world() -> void:
 	floor_mesh.size = Vector2(10000, 10000)
 	floor.mesh = floor_mesh
 	floor.position = Vector3(scene_center.x, -0.25, scene_center.z)
-	floor.material_override = _material(Color("364239"), 1.0)
+	floor.material_override = _material(Color("50624f"), 1.0)
 	add_child(floor)
 
 
@@ -203,10 +203,12 @@ func _build_route_surfaces() -> void:
 		var points: Array = world_paths.get(route.get("route_id", ""), [])
 		if points.size() < 2:
 			continue
-		var chosen := route.get("route_id", "") == selected_route.get("route_id", "")
+		var chosen: bool = route.get("route_id", "") == selected_route.get("route_id", "")
 		if chosen:
-			var shoulder := _material(Color("777b85"), 0.92)
-			var asphalt := _material(Color("30343d"), 0.96)
+			var shoulder := _material(Color("a2a5ae"), 0.92)
+			var asphalt := _material(Color("414955"), 0.96)
+			shoulder.cull_mode = BaseMaterial3D.CULL_DISABLED
+			asphalt.cull_mode = BaseMaterial3D.CULL_DISABLED
 			_add_strip(points, (ROAD_WIDTH_M + 3.0) * WORLD_SCALE, shoulder, 0.005)
 			_add_strip(points, ROAD_WIDTH_M * WORLD_SCALE, asphalt, 0.012)
 			_add_lane_dashes(points)
@@ -250,9 +252,9 @@ func _add_lane_dashes(points: Array) -> void:
 		dash.mesh = box
 		dash.material_override = dash_material
 		dash.position = (a + b) * 0.5 + Vector3.UP * 0.04
+		add_child(dash)
 		if b.distance_to(a) > 0.001:
 			dash.look_at(dash.position + (b - a), Vector3.UP)
-		add_child(dash)
 		distance += 1.35
 
 
@@ -380,7 +382,7 @@ func _make_car(body_color: Color, with_fly: bool) -> Node3D:
 		_add_fly_pilot(car)
 	# Keep the vehicle close to a plausible road scale after route coordinates
 	# are converted from metres into the scene's visual units.
-	car.scale = Vector3.ONE * 0.55
+	car.scale = Vector3.ONE * 0.7
 	return car
 
 
@@ -433,7 +435,15 @@ func _build_camera() -> void:
 	camera.fov = 54
 	camera.far = 12000
 	add_child(camera)
-	_set_overview_camera()
+	if player_car:
+		camera.global_position = (
+			player_car.global_position
+			+ player_car.global_transform.basis.z * 9.0
+			+ Vector3.UP * 4.5
+		)
+		camera.look_at(player_car.global_position + Vector3(0, 0.45, 0), Vector3.UP)
+	else:
+		_set_overview_camera()
 
 
 func _set_overview_camera() -> void:
@@ -513,7 +523,7 @@ func _build_hud() -> void:
 	restart.pressed.connect(_restart)
 	controls.add_child(restart)
 	for factor in [1.0, 5.0, 20.0, 60.0]:
-		var speed_button := _make_button("%gx" % factor)
+		var speed_button := _make_button("%.0fx" % factor)
 		speed_button.pressed.connect(_set_speed.bind(factor))
 		controls.add_child(speed_button)
 	var camera_button := _make_button("Follow / Overview")
@@ -603,8 +613,8 @@ func _process(delta: float) -> void:
 	if follow_camera and player_car:
 		var target := (
 			player_car.global_position
-			+ player_car.global_transform.basis.z * 11.0
-			+ Vector3.UP * 8.5
+			+ player_car.global_transform.basis.z * 9.0
+			+ Vector3.UP * 4.5
 		)
 		camera.global_position = camera.global_position.lerp(target, minf(delta * 2.0, 1.0))
 		camera.look_at(player_car.global_position + Vector3(0, 0.4, 0), Vector3.UP)
@@ -728,7 +738,7 @@ func _path_length(points: Array) -> float:
 func _point_at_distance(points: Array, distance: float) -> Vector3:
 	var remaining := distance
 	for i in range(points.size() - 1):
-		var segment := points[i].distance_to(points[i + 1])
+		var segment: float = points[i].distance_to(points[i + 1])
 		if remaining <= segment or i == points.size() - 2:
 			return points[i].lerp(
 				points[i + 1], clampf(remaining / maxf(segment, 0.0001), 0.0, 1.0)
@@ -756,8 +766,10 @@ func _run_smoke_test() -> void:
 		step_distance += float(step.get("distance_km", 0.0))
 	var route_distance := float(selected_route.get("distance_km", 0.0))
 	var relative_error := absf(step_distance - route_distance) / maxf(route_distance, 0.0001)
-	var last_state := _position_for_time(_total_duration())
-	var reached_end := last_state.position.distance_to(selected_points[-1]) <= WORLD_SCALE * 100.0
+	var last_state: Dictionary = _position_for_time(_total_duration())
+	var reached_end: bool = (
+		last_state.position.distance_to(selected_points[-1]) <= WORLD_SCALE * 100.0
+	)
 	if relative_error > 0.05 or not reached_end:
 		push_error(
 			(

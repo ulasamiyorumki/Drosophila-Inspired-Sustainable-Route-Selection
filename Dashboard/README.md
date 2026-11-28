@@ -8,7 +8,7 @@ The dashboard is a single-page composition inspired by the supplied neon dashboa
 - Node.js 24
 - FastAPI 0.115.12, Uvicorn 0.34.2, Pydantic 2.11.5
 - React 18.3.1, Vite 4.5.14, TypeScript 5.7.2, Vitest 0.34.6
-- Godot 4 (standalone 3D visualisation; not installed in the current environment, so the scene was not run here)
+- Godot 4.7.2 (standalone 3D visualisation)
 
 ## Install and run
 

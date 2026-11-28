@@ -18,4 +18,4 @@ If no scenario path is supplied, the scene loads the saved Kağıthane–Mecidiy
 godot --headless --path Simulation/godot -- --smoke-test /absolute/path/to/docs/dashboard/examples/kagithane_mecidiyekoy.json
 ```
 
-Expected output starts with `SMOKE PASS` when step distance differs from the ORS route total by no more than 5% and the final route waypoint is reached. Godot is not installed in the current build environment, so this command has not been run here.
+Expected output starts with `SMOKE PASS` when step distance differs from the ORS route total by no more than 5% and the final route waypoint is reached. Godot 4.7.2 was used to open the desktop scene and run this check against all three saved examples: Kağıthane–Mecidiyeköy, Gaziantep Garı–İbrahimli, and Ankara Garı–Kızılay. All three passed.
