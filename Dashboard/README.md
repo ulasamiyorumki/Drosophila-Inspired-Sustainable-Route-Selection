@@ -8,7 +8,7 @@ The dashboard is a single-page composition inspired by the supplied neon dashboa
 - Node.js 24
 - FastAPI 0.115.12, Uvicorn 0.34.2, Pydantic 2.11.5
 - React 18.3.1, Vite 4.5.14, TypeScript 5.7.2, Vitest 0.34.6
-- Godot 4 (optional standalone visualization; the project was not executable in the current environment because Godot is not installed)
+- Godot 4 (standalone 3D visualisation; not installed in the current environment, so the scene was not run here)
 
 ## Install and run
 
@@ -35,6 +35,7 @@ Run checks:
 python -m pytest Source/Export/tests -q
 cd Dashboard
 npm run typecheck
+npm run lint
 npm test
 npm run build
 ```
@@ -49,4 +50,4 @@ The browser dashboard is at `http://localhost:5173`; API health is at `http://lo
 
 Data were fetched on 28 November 2026 from ORS using the existing project client and are stored in `Source/API/snapshots/`. The dashboard shows the retrieval time and CO2 method. Step speeds are derived from distance and duration, not live traffic measurements. See `../docs/dashboard/contract.md`.
 
-Godot, if installed, can open `Simulation/godot/project.godot`. The script can accept a scenario JSON path as a command-line user argument. The 2D browser visualization is the complete fallback.
+The separate Godot 4 scene displays the ORS geometry as 3D roads, a car driven by a procedurally modelled fly, simple traffic and street scenery. It reads the JSON and does not rerun M2. Run and headless smoke-test commands are in `../Simulation/godot/README.md`. The 2D browser dashboard remains the fallback.
