@@ -51,3 +51,13 @@ The browser dashboard is at `http://localhost:5173`; API health is at `http://lo
 Data were fetched on 28 November 2026 from ORS using the existing project client and are stored in `Source/API/snapshots/`. The dashboard shows the retrieval time and CO2 method. Step speeds are derived from distance and duration, not live traffic measurements. See `../docs/dashboard/contract.md`.
 
 The separate Godot 4 scene displays the ORS geometry as 3D roads, a car driven by a procedurally modelled fly, simple traffic and street scenery. It reads the JSON and does not rerun M2. Run and headless smoke-test commands are in `../Simulation/godot/README.md`. The 2D browser dashboard remains the fallback.
+
+## Atlas Kağıthane 3D web scene
+
+The dashboard opens the saved Atlas University–Mecidiyeköy route by default. After installing the matching Godot 4.7.2 Web export template, build the browser version from the repository root with:
+
+```sh
+./scripts/export_godot_web.sh
+```
+
+The exported game appears inside the Simulation panel when present; before export, the same panel shows the saved route map. The exported scene is a visualisation only and uses representative (not live) traffic. OpenStreetMap attribution is shown in the scene.

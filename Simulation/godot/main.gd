@@ -4,7 +4,8 @@ extends Node3D
 const ROUTE_COLORS := [Color("56c2f4"), Color("bd9aff"), Color("ffbf66"), Color("72d6c5")]
 const WORLD_SCALE := 0.07
 const ROAD_WIDTH_M := 7.0
-const MAX_STREET_PROPS := 72
+const OSM_PATH := "res://data/atlas_kagithane_osm.json"
+const SCENARIO_PATH := "res://data/atlas_kagithane_mecidiyekoy.json"
 
 var scenario: Dictionary = {}
 var routes: Array = []
@@ -27,6 +28,10 @@ var playback_factor := 20.0
 var simulated_seconds := 0.0
 var real_start_msec := 0
 var scene_center := Vector3.ZERO
+var map_origin_lon := 0.0
+var map_origin_lat := 0.0
+var map_cos_lat := 1.0
+var osm_data: Dictionary = {}
 
 
 class MiniMap:
@@ -88,8 +93,10 @@ func _ready() -> void:
 		_run_smoke_test()
 		return
 	_build_world()
+	_build_osm_roads()
 	_build_route_surfaces()
-	_build_city_props()
+	_build_osm_buildings()
+	_build_campus_and_landmarks()
 	_build_vehicles()
 	_build_camera()
 	_build_hud()
@@ -103,14 +110,11 @@ func _load_scenario() -> bool:
 		if value != "--smoke-test":
 			path = value
 			break
+	var file: FileAccess
 	if path.is_empty():
-		var project_dir := ProjectSettings.globalize_path("res://")
-		path = (
-			project_dir
-			. path_join("../../docs/dashboard/examples/kagithane_mecidiyekoy.json")
-			. simplify_path()
-		)
-	var file := FileAccess.open(path, FileAccess.READ)
+		file = FileAccess.open(SCENARIO_PATH, FileAccess.READ)
+	else:
+		file = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		push_error("Scenario JSON could not be opened: " + path)
 		return false
@@ -135,22 +139,22 @@ func _load_scenario() -> bool:
 		var coords: Array = route.get("geometry", [])
 		all_coords.append_array(coords)
 	# Reproject after the shared origin is known, so every route aligns in the city.
-	var lat0 := 0.0
-	var lon0 := 0.0
+	map_origin_lat = 0.0
+	map_origin_lon = 0.0
 	for c in all_coords:
-		lon0 += float(c[0])
-		lat0 += float(c[1])
-	lon0 /= maxf(1.0, float(all_coords.size()))
-	lat0 /= maxf(1.0, float(all_coords.size()))
-	var cos_lat := cos(deg_to_rad(lat0))
+		map_origin_lon += float(c[0])
+		map_origin_lat += float(c[1])
+	map_origin_lon /= maxf(1.0, float(all_coords.size()))
+	map_origin_lat /= maxf(1.0, float(all_coords.size()))
+	map_cos_lat = cos(deg_to_rad(map_origin_lat))
 	for route in routes:
 		var path_points: Array[Vector3] = []
 		for c in route.get("geometry", []):
 			path_points.append(
 				Vector3(
-					(float(c[0]) - lon0) * 111320.0 * cos_lat * WORLD_SCALE,
+					(float(c[0]) - map_origin_lon) * 111320.0 * map_cos_lat * WORLD_SCALE,
 					0.0,
-					-(float(c[1]) - lat0) * 110540.0 * WORLD_SCALE
+					-(float(c[1]) - map_origin_lat) * 110540.0 * WORLD_SCALE
 				)
 			)
 		world_paths[route.get("route_id", "")] = path_points
@@ -258,29 +262,180 @@ func _add_lane_dashes(points: Array) -> void:
 		distance += 1.35
 
 
-func _build_city_props() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9127
-	var total := _path_length(selected_points)
-	var position_along := 4.0
-	var prop_count := 0
-	while position_along < total and prop_count < MAX_STREET_PROPS:
-		var point := _point_at_distance(selected_points, position_along)
-		var next := _point_at_distance(selected_points, minf(total, position_along + 0.15))
-		var direction := (next - point).normalized()
-		var side := Vector3(-direction.z, 0.0, direction.x)
-		if prop_count % 2 == 0:
-			_add_tree(point + side * rng.randf_range(1.4, 2.5), rng.randf_range(0.75, 1.25))
+func _geo_point(coordinate: Array) -> Vector3:
+	return Vector3(
+		(float(coordinate[0]) - map_origin_lon) * 111320.0 * map_cos_lat * WORLD_SCALE,
+		0.0,
+		-(float(coordinate[1]) - map_origin_lat) * 110540.0 * WORLD_SCALE
+	)
+
+
+func _build_osm_roads() -> void:
+	var file := FileAccess.open(OSM_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("OSM street data unavailable: " + OSM_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	osm_data = parsed
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 0
+	for road in osm_data.get("roads", []):
+		var coords: Array = road.get("geometry", [])
+		if coords.size() < 2:
+			continue
+		var points: Array[Vector3] = []
+		for coord in coords:
+			points.append(_geo_point(coord))
+		var kind: String = road.get("highway", "residential")
+		var lanes := int(str(road.get("lanes", "2")))
+		var width_m := 3.2 if kind == "service" else clampf(float(lanes) * 3.0, 4.5, 12.0)
+		_append_road(surface, points, width_m * WORLD_SCALE, 0.004)
+		count += 1
+	surface.generate_normals()
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.mesh = surface.commit()
+	mesh_instance.material_override = _material(Color("555b64"), 0.96)
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh_instance)
+	print("OSM side streets loaded: %d" % count)
+
+
+func _append_road(surface: SurfaceTool, points: Array, width: float, height: float) -> void:
+	for i in range(points.size() - 1):
+		var a: Vector3 = points[i] + Vector3.UP * height
+		var b: Vector3 = points[i + 1] + Vector3.UP * height
+		var direction := (b - a).normalized()
+		if direction.length_squared() < 0.0001:
+			continue
+		var side := Vector3(-direction.z, 0.0, direction.x) * width * 0.5
+		surface.add_vertex(a + side)
+		surface.add_vertex(b + side)
+		surface.add_vertex(a - side)
+		surface.add_vertex(b + side)
+		surface.add_vertex(b - side)
+		surface.add_vertex(a - side)
+
+
+func _build_osm_buildings() -> void:
+	if osm_data.is_empty():
+		return
+	var rows: Array = osm_data.get("buildings", [])
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3.ONE
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.use_colors = true
+	multi.mesh = mesh
+	multi.instance_count = rows.size()
+	var palette := [Color("c9bca9"), Color("a9b7c4"), Color("d5cbb8"), Color("9ba6ab"), Color("d6d0c2")]
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var coords: Array = row.get("geometry", [])
+		if coords.size() < 3:
+			multi.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+			continue
+		var min_lon := INF; var max_lon := -INF; var min_lat := INF; var max_lat := -INF
+		for c in coords:
+			min_lon = minf(min_lon, float(c[0])); max_lon = maxf(max_lon, float(c[0]))
+			min_lat = minf(min_lat, float(c[1])); max_lat = maxf(max_lat, float(c[1]))
+		var center := _geo_point([(min_lon + max_lon) * 0.5, (min_lat + max_lat) * 0.5])
+		var width := clampf((max_lon - min_lon) * 111320.0 * map_cos_lat * WORLD_SCALE, 0.35, 8.0)
+		var depth := clampf((max_lat - min_lat) * 110540.0 * WORLD_SCALE, 0.35, 8.0)
+		var levels := float(str(row.get("levels", ""))) if str(row.get("levels", "")).is_valid_float() else 0.0
+		var tagged_height := float(str(row.get("height", ""))) if str(row.get("height", "")).is_valid_float() else 0.0
+		var height_m := tagged_height if tagged_height > 0.0 else (levels * 3.0 if levels > 0.0 else 6.0)
+		var height := clampf(height_m * WORLD_SCALE, 0.7, 8.0)
+		var transform := Transform3D(Basis().scaled(Vector3(width, height, depth)), center + Vector3.UP * height * 0.5)
+		multi.set_instance_transform(i, transform)
+		multi.set_instance_color(i, palette[i % palette.size()])
+	var building_node := MultiMeshInstance3D.new()
+	building_node.multimesh = multi
+	var material := _material(Color.WHITE, 0.88)
+	material.vertex_color_use_as_albedo = true
+	building_node.material_override = material
+	building_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(building_node)
+
+
+func _build_campus_and_landmarks() -> void:
+	if osm_data.is_empty():
+		return
+	var amenities: Array = osm_data.get("amenities", [])
+	var atlas: Dictionary = {}
+	var candidates: Array = []
+	for item in amenities:
+		var name_text: String = item.get("name", "")
+		if name_text.to_lower().contains("atlas") and name_text.to_lower().contains("üniversite"):
+			atlas = item
 		else:
-			_add_building(
-				point + side * rng.randf_range(3.5, 5.5),
-				rng.randf_range(1.4, 2.4),
-				rng.randf_range(1.2, 2.8),
-				rng.randf_range(1.4, 2.4),
-				rng
-			)
-		position_along += rng.randf_range(2.0, 4.2)
-		prop_count += 1
+			candidates.append(item)
+	if not atlas.is_empty():
+		_add_atlas_campus(_geo_point(atlas.get("coordinates", [])))
+	var labelled := 0
+	for item in candidates:
+		if labelled >= 36:
+			break
+		var name_text: String = item.get("name", "")
+		if name_text.is_empty():
+			continue
+		var kind: String = item.get("amenity", "")
+		if kind not in ["school", "university", "hospital", "clinic", "doctors"]:
+			continue
+		var pos := _geo_point(item.get("coordinates", []))
+		var marker := MeshInstance3D.new()
+		var pin := SphereMesh.new(); pin.radius = 0.20; pin.height = 0.4
+		marker.mesh = pin
+		marker.position = pos + Vector3.UP * 0.22
+		marker.material_override = _material(Color("56d7c8") if kind in ["hospital", "clinic", "doctors"] else Color("f4c36a"), 0.35, true)
+		add_child(marker)
+		var label := Label3D.new()
+		label.text = name_text
+		label.font_size = 24
+		label.pixel_size = 0.012
+		label.modulate = Color("f5f4ed")
+		label.outline_size = 5
+		label.outline_modulate = Color("17202b")
+		label.position = pos + Vector3.UP * 0.75
+		add_child(label)
+		labelled += 1
+
+
+func _add_atlas_campus(origin: Vector3) -> void:
+	var scale := WORLD_SCALE
+	var glass := _material(Color("4186a6"), 0.22, false, 0.12)
+	var bright_glass := _material(Color("65a9bd"), 0.20, false, 0.18)
+	var concrete := _material(Color("d5d8d4"), 0.78)
+	var dark_glass := _material(Color("24445a"), 0.20, false, 0.12)
+	_add_box(origin, Vector3(60, 4, 34) * scale, concrete)
+	_add_box(origin + Vector3(-14, 3, 0) * scale, Vector3(22, 22, 24) * scale, glass)
+	_add_box(origin + Vector3(10, 2, -2) * scale, Vector3(30, 16, 24) * scale, bright_glass)
+	_add_box(origin + Vector3(0, 1, 14) * scale, Vector3(50, 10, 7) * scale, dark_glass)
+	_add_box(origin + Vector3(-5, 25, -1) * scale, Vector3(50, 1, 26) * scale, concrete)
+	var sign := Label3D.new()
+	sign.text = "T.C. ISTANBUL ATLAS UNIVERSITESI"
+	sign.font_size = 32
+	sign.pixel_size = 0.008
+	sign.modulate = Color("f4f7ff")
+	sign.position = origin + Vector3(0, 9, 17.8) * scale
+	sign.rotation_degrees = Vector3(0, 180, 0)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.outline_size = 6
+	sign.outline_modulate = Color("173246")
+	add_child(sign)
+	for i in 8:
+		_add_tree(origin + Vector3(-25 + i * 7, 0, 25) * scale, 0.85)
+
+
+func _add_box(position: Vector3, dimensions: Vector3, material: StandardMaterial3D) -> void:
+	var node := MeshInstance3D.new()
+	var box := BoxMesh.new(); box.size = dimensions
+	node.mesh = box
+	node.position = position + Vector3.UP * dimensions.y * 0.5
+	node.material_override = material
+	add_child(node)
 
 
 func _add_tree(position: Vector3, scale_factor: float) -> void:
@@ -329,11 +484,12 @@ func _build_vehicles() -> void:
 	player_car = _make_car(Color("bd6454"), true)
 	add_child(player_car)
 	var total := _path_length(selected_points)
-	for i in 2:
-		var traffic := _make_car([Color("6d8da9"), Color("c8a77a")][i], false)
+	var traffic_colors := [Color("6d8da9"), Color("c8a77a"), Color("7b9b79"), Color("d4d0c4"), Color("aa7b8c"), Color("7485ad"), Color("c58f54"), Color("8aa8a8")]
+	for i in 8:
+		var traffic := _make_car(traffic_colors[i], false)
 		add_child(traffic)
 		traffic_cars.append(traffic)
-		var distance := total * (0.34 + 0.3 * i)
+		var distance := total * (0.10 + 0.105 * i)
 		var point := _point_at_distance(selected_points, distance)
 		var ahead := _point_at_distance(selected_points, minf(total, distance + 0.15))
 		_place_vehicle(traffic, point + Vector3((float(i) - 0.5) * 0.2, 0, 0), ahead - point)
@@ -382,7 +538,7 @@ func _make_car(body_color: Color, with_fly: bool) -> Node3D:
 		_add_fly_pilot(car)
 	# Keep the vehicle close to a plausible road scale after route coordinates
 	# are converted from metres into the scene's visual units.
-	car.scale = Vector3.ONE * 0.7
+	car.scale = Vector3.ONE * 1.05
 	return car
 
 
@@ -438,8 +594,8 @@ func _build_camera() -> void:
 	if player_car:
 		camera.global_position = (
 			player_car.global_position
-			+ player_car.global_transform.basis.z * 9.0
-			+ Vector3.UP * 4.5
+			+ player_car.global_transform.basis.z * 18.0
+			+ Vector3.UP * 9.0
 		)
 		camera.look_at(player_car.global_position + Vector3(0, 0.45, 0), Vector3.UP)
 	else:
@@ -493,7 +649,7 @@ func _build_hud() -> void:
 	badge_panel.add_child(badge)
 	var subhead := Label.new()
 	subhead.text = (
-		"Scenario: %s    ·    Visualisation only — not a driving simulator"
+		"Scenario: %s    ·    Visualisation only — not a driving simulator    ·    Representative traffic, not live    ·    © OpenStreetMap contributors"
 		% scenario.get("scenario_id", "")
 	)
 	subhead.add_theme_font_size_override("font_size", 12)
@@ -613,8 +769,8 @@ func _process(delta: float) -> void:
 	if follow_camera and player_car:
 		var target := (
 			player_car.global_position
-			+ player_car.global_transform.basis.z * 9.0
-			+ Vector3.UP * 4.5
+			+ player_car.global_transform.basis.z * 18.0
+			+ Vector3.UP * 9.0
 		)
 		camera.global_position = camera.global_position.lerp(target, minf(delta * 2.0, 1.0))
 		camera.look_at(player_car.global_position + Vector3(0, 0.4, 0), Vector3.UP)
@@ -629,7 +785,7 @@ func _update_vehicle_positions() -> void:
 	current_step = state.step
 	_place_vehicle(player_car, state.position, state.direction)
 	for i in traffic_cars.size():
-		var offset := _total_duration() * (0.28 + i * 0.24)
+		var offset := _total_duration() * (0.025 + i * 0.085)
 		var traffic_state := _position_for_time(
 			fmod(simulated_seconds * 0.72 + offset, maxf(_total_duration(), 0.001))
 		)

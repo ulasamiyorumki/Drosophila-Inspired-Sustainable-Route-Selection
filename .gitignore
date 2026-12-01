@@ -18,3 +18,9 @@ build/
 *.import
 Simulation/godot/export/
 Simulation/godot/build/
+
+# Generated Godot Web export (large build artifacts)
+Dashboard/public/godot/*
+!Dashboard/public/godot/README.md
+
+.vite/
