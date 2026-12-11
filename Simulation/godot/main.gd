@@ -171,33 +171,58 @@ func _load_scenario() -> bool:
 
 
 func _build_world() -> void:
-	var environment_node := WorldEnvironment.new()
+	var environment_node := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if environment_node == null:
+		environment_node = WorldEnvironment.new()
+		environment_node.name = "WorldEnvironment"
+		add_child(environment_node)
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("17213c")
-	sky_material.sky_horizon_color = Color("a9c5dc")
-	sky_material.ground_bottom_color = Color("18202b")
-	sky_material.ground_horizon_color = Color("8993a2")
+	sky_material.sky_top_color = Color("315b91")
+	sky_material.sky_horizon_color = Color("d4dbe5")
+	sky_material.ground_bottom_color = Color("343b49")
+	sky_material.ground_horizon_color = Color("aeb6c3")
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("b9c4e0")
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_color = Color("cad7ee")
+	environment.ambient_light_energy = 0.72
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	environment.tonemap_exposure = 1.0
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.18
+	environment.glow_strength = 0.35
+	environment.glow_bloom = 0.04
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("c1cddd")
+	environment.fog_light_energy = 0.8
+	environment.fog_density = 0.0007
+	environment.fog_sky_affect = 0.12
 	environment_node.environment = environment
-	add_child(environment_node)
-	var sun := DirectionalLight3D.new()
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun == null:
+		sun = DirectionalLight3D.new()
+		sun.name = "Sun"
+		add_child(sun)
 	sun.rotation_degrees = Vector3(-48, -26, 0)
-	sun.light_color = Color("ffe4c2")
-	sun.light_energy = 1.15
-	add_child(sun)
+	sun.light_color = Color("fff0d7")
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 180.0
+	sun.directional_shadow_fade_start = 0.82
+	sun.shadow_bias = 0.035
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 1.0
+	sun.light_angular_distance = 0.45
 	var floor := MeshInstance3D.new()
 	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = Vector2(10000, 10000)
+	floor_mesh.size = Vector2(1200, 1200)
 	floor.mesh = floor_mesh
 	floor.position = Vector3(scene_center.x, -0.25, scene_center.z)
-	floor.material_override = _material(Color("50624f"), 1.0)
+	floor.material_override = _material(Color("66715f"), 1.0)
 	add_child(floor)
 
 
@@ -211,11 +236,17 @@ func _build_route_surfaces() -> void:
 		if chosen:
 			var shoulder := _material(Color("a2a5ae"), 0.92)
 			var asphalt := _material(Color("414955"), 0.96)
+			asphalt.normal_texture = _make_surface_normal(0.16)
+			asphalt.normal_scale = 0.12
 			shoulder.cull_mode = BaseMaterial3D.CULL_DISABLED
 			asphalt.cull_mode = BaseMaterial3D.CULL_DISABLED
 			_add_strip(points, (ROAD_WIDTH_M + 3.0) * WORLD_SCALE, shoulder, 0.005)
 			_add_strip(points, ROAD_WIDTH_M * WORLD_SCALE, asphalt, 0.012)
 			_add_lane_dashes(points)
+			_add_road_edge_lines(points)
+			_add_sidewalks(points)
+			_add_street_trees(points)
+			_add_traffic_lights(points)
 		else:
 			var alt_material := _material(ROUTE_COLORS[i % ROUTE_COLORS.size()], 0.55, true)
 			_add_strip(points, 0.12, alt_material, 0.11)
@@ -224,23 +255,72 @@ func _build_route_surfaces() -> void:
 func _add_strip(points: Array, width: float, material: StandardMaterial3D, height: float) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(points.size() - 1):
-		var a: Vector3 = points[i] + Vector3.UP * height
-		var b: Vector3 = points[i + 1] + Vector3.UP * height
-		var direction := (b - a).normalized()
-		var side := Vector3(-direction.z, 0.0, direction.x) * width * 0.5
-		tool.add_vertex(a + side)
-		tool.add_vertex(b + side)
-		tool.add_vertex(a - side)
-		tool.add_vertex(b + side)
-		tool.add_vertex(b - side)
-		tool.add_vertex(a - side)
+	var edge_pairs := _ribbon_edges(points, width, height)
+	if edge_pairs.size() < 2:
+		return
+	for pair in edge_pairs:
+		var distance_ratio := float(pair["distance"]) / maxf(float(pair["total"]), 0.001)
+		tool.set_uv(Vector2(0.0, distance_ratio * float(pair["total"]) / maxf(width, 0.001)))
+		tool.add_vertex(pair["left"])
+		tool.set_uv(Vector2(1.0, distance_ratio * float(pair["total"]) / maxf(width, 0.001)))
+		tool.add_vertex(pair["right"])
+	for i in range(edge_pairs.size() - 1):
+		var a := i * 2
+		var b := a + 2
+		tool.add_index(a)
+		tool.add_index(b)
+		tool.add_index(a + 1)
+		tool.add_index(b)
+		tool.add_index(b + 1)
+		tool.add_index(a + 1)
 	tool.generate_normals()
+	tool.generate_tangents()
 	tool.set_material(material)
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = tool.commit()
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh_instance)
+
+
+func _ribbon_edges(points: Array, width: float, height: float) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if points.size() < 2:
+		return result
+	var segment_sides: Array[Vector3] = []
+	var cumulative := 0.0
+	var distances: Array[float] = [0.0]
+	for i in range(points.size() - 1):
+		var delta: Vector3 = points[i + 1] - points[i]
+		if delta.length_squared() < 0.000001:
+			segment_sides.append(Vector3.ZERO)
+		else:
+			var direction := delta.normalized()
+			segment_sides.append(Vector3(-direction.z, 0.0, direction.x))
+		cumulative += delta.length()
+		distances.append(cumulative)
+	for i in points.size():
+		var side: Vector3
+		if i == 0:
+			side = segment_sides[0]
+		elif i == points.size() - 1:
+			side = segment_sides[-1]
+		else:
+			var before := segment_sides[i - 1]
+			var after := segment_sides[i]
+			var miter := (before + after).normalized()
+			if miter.length_squared() < 0.001:
+				miter = after
+			var denominator := maxf(absf(miter.dot(after)), 0.35)
+			side = miter * minf(1.0 / denominator, 2.5)
+		var offset := side * width * 0.5
+		var center: Vector3 = points[i] + Vector3.UP * height
+		result.append({
+			"left": center + offset,
+			"right": center - offset,
+			"distance": distances[i],
+			"total": cumulative
+		})
+	return result
 
 
 func _add_lane_dashes(points: Array) -> void:
@@ -260,6 +340,142 @@ func _add_lane_dashes(points: Array) -> void:
 		if b.distance_to(a) > 0.001:
 			dash.look_at(dash.position + (b - a), Vector3.UP)
 		distance += 1.35
+
+
+func _offset_path(points: Array, offset: float) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if points.size() < 2:
+		return result
+	for i in points.size():
+		var direction: Vector3
+		if i == 0:
+			direction = (points[1] - points[0]).normalized()
+		elif i == points.size() - 1:
+			direction = (points[i] - points[i - 1]).normalized()
+		else:
+			direction = (points[i + 1] - points[i - 1]).normalized()
+		var side := Vector3(-direction.z, 0.0, direction.x)
+		result.append(points[i] + side * offset)
+	return result
+
+
+func _add_road_edge_lines(points: Array) -> void:
+	var line_material := _material(Color("d8d8d0"), 0.82, true)
+	var edge_offset := (ROAD_WIDTH_M * 0.5 - 0.28) * WORLD_SCALE
+	for side in [-1.0, 1.0]:
+		var edge_path := _offset_path(points, edge_offset * side)
+		_add_strip(edge_path, 0.075 * WORLD_SCALE, line_material, 0.019)
+
+
+func _add_sidewalks(points: Array) -> void:
+	var sidewalk := _material(Color("aaa99f"), 0.96)
+	var curb := _material(Color("d0cec4"), 0.9)
+	var sidewalk_offset := (ROAD_WIDTH_M * 0.5 + 1.05) * WORLD_SCALE
+	for side in [-1.0, 1.0]:
+		var path := _offset_path(points, sidewalk_offset * side)
+		_add_strip(path, 1.9 * WORLD_SCALE, sidewalk, 0.018)
+		var curb_path := _offset_path(points, (ROAD_WIDTH_M * 0.5 + 2.0) * WORLD_SCALE * side)
+		_add_strip(curb_path, 0.16 * WORLD_SCALE, curb, 0.026)
+
+
+func _add_street_trees(points: Array) -> void:
+	# Use irregular small groups instead of continuous rows of trees.
+	var total := _path_length(points)
+	var distance := 18.0 * WORLD_SCALE
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 240612
+	var group_index := 0
+	while distance < total - 12.0 * WORLD_SCALE:
+		var group_size: int = [3, 5, 1, 4][group_index % 4]
+		var side_sign := -1.0 if group_index % 2 == 0 else 1.0
+		for tree_index in group_size:
+			var tree_distance: float = distance + float(tree_index) * rng.randf_range(4.0, 6.0) * WORLD_SCALE
+			if tree_distance >= total - 8.0 * WORLD_SCALE:
+				break
+			var center := _point_at_distance(points, tree_distance)
+			var ahead := _point_at_distance(points, minf(total, tree_distance + 0.25))
+			var direction := (ahead - center).normalized()
+			var side := Vector3(-direction.z, 0.0, direction.x)
+			var tree_pos: Vector3 = center + side * (5.8 * WORLD_SCALE * side_sign)
+			_add_road_tree(tree_pos, rng.randf_range(0.82, 1.08))
+		distance += (22.0 + rng.randf_range(12.0, 24.0)) * WORLD_SCALE
+		group_index += 1
+
+
+func _add_road_tree(position: Vector3, scale_factor: float) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.035 * scale_factor
+	trunk_mesh.bottom_radius = 0.05 * scale_factor
+	trunk_mesh.height = 0.30 * scale_factor
+	trunk.mesh = trunk_mesh
+	trunk.position = position + Vector3.UP * trunk_mesh.height * 0.5
+	trunk.material_override = _material(Color("79583f"), 0.96)
+	add_child(trunk)
+	var canopy := MeshInstance3D.new()
+	var crown := SphereMesh.new()
+	crown.radius = 0.16 * scale_factor
+	crown.height = 0.32 * scale_factor
+	canopy.mesh = crown
+	canopy.position = position + Vector3.UP * (0.34 * scale_factor)
+	canopy.material_override = _material(Color("47775a"), 0.94)
+	add_child(canopy)
+
+
+func _add_traffic_lights(points: Array) -> void:
+	var total := _path_length(points)
+	for fraction in [0.32, 0.68]:
+		var distance: float = total * fraction
+		var center := _point_at_distance(points, distance)
+		var ahead := _point_at_distance(points, minf(total, distance + 0.25))
+		var direction := (ahead - center).normalized()
+		var side := Vector3(-direction.z, 0.0, direction.x)
+		_add_crosswalk(center, direction)
+		_add_traffic_light(center + side * (ROAD_WIDTH_M * 0.5 + 2.5) * WORLD_SCALE)
+
+
+func _add_crosswalk(center: Vector3, direction: Vector3) -> void:
+	var stripe_material := _material(Color("e6e5dc"), 0.86, true)
+	var side := Vector3(-direction.z, 0.0, direction.x)
+	for i in 7:
+		var stripe := MeshInstance3D.new()
+		var stripe_mesh := BoxMesh.new()
+		stripe_mesh.size = Vector3(ROAD_WIDTH_M * 0.72 * WORLD_SCALE, 0.012, 0.22 * WORLD_SCALE)
+		stripe.mesh = stripe_mesh
+		stripe.position = center + direction * ((float(i) - 3.0) * 0.30 * WORLD_SCALE) + Vector3.UP * 0.026
+		stripe.look_at(stripe.position + side, Vector3.UP)
+		stripe.material_override = stripe_material
+		stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(stripe)
+
+
+func _add_traffic_light(position: Vector3) -> void:
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.018
+	pole_mesh.bottom_radius = 0.025
+	pole_mesh.height = 0.36
+	pole.mesh = pole_mesh
+	pole.position = position + Vector3.UP * 0.18
+	pole.material_override = _material(Color("525a60"), 0.9)
+	add_child(pole)
+	var housing := MeshInstance3D.new()
+	var housing_mesh := BoxMesh.new()
+	housing_mesh.size = Vector3(0.065, 0.14, 0.05)
+	housing.mesh = housing_mesh
+	housing.position = position + Vector3(0.0, 0.36, 0.0)
+	housing.material_override = _material(Color("242a30"), 0.82)
+	add_child(housing)
+	for i in 3:
+		var lamp := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.014
+		sphere.height = 0.028
+		lamp.mesh = sphere
+		lamp.position = position + Vector3(0.0, 0.405 - i * 0.04, 0.028)
+		var colors := [Color("e45a52"), Color("e6bd55"), Color("65bd78")]
+		lamp.material_override = _material(colors[i], 0.28, true)
+		add_child(lamp)
 
 
 func _geo_point(coordinate: Array) -> Vector3:
@@ -282,6 +498,7 @@ func _build_osm_roads() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 0
+	var vertex_index := 0
 	for road in osm_data.get("roads", []):
 		var coords: Array = road.get("geometry", [])
 		if coords.size() < 2:
@@ -292,72 +509,180 @@ func _build_osm_roads() -> void:
 		var kind: String = road.get("highway", "residential")
 		var lanes := int(str(road.get("lanes", "2")))
 		var width_m := 3.2 if kind == "service" else clampf(float(lanes) * 3.0, 4.5, 12.0)
-		_append_road(surface, points, width_m * WORLD_SCALE, 0.004)
+		vertex_index = _append_road(surface, points, width_m * WORLD_SCALE, 0.004, vertex_index)
 		count += 1
 	surface.generate_normals()
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = surface.commit()
-	mesh_instance.material_override = _material(Color("555b64"), 0.96)
+	var asphalt := _material(Color("555b64"), 0.9)
+	asphalt.normal_texture = _make_surface_normal(0.18)
+	asphalt.normal_scale = 0.12
+	mesh_instance.material_override = asphalt
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh_instance)
 	print("OSM side streets loaded: %d" % count)
 
 
-func _append_road(surface: SurfaceTool, points: Array, width: float, height: float) -> void:
-	for i in range(points.size() - 1):
-		var a: Vector3 = points[i] + Vector3.UP * height
-		var b: Vector3 = points[i + 1] + Vector3.UP * height
-		var direction := (b - a).normalized()
-		if direction.length_squared() < 0.0001:
+func _append_road(
+	surface: SurfaceTool, points: Array, width: float, height: float, base_index: int
+) -> int:
+	var edge_pairs := _ribbon_edges(points, width, height)
+	if edge_pairs.size() < 2:
+		return base_index
+	for pair in edge_pairs:
+		surface.set_uv(Vector2(0.0, float(pair["distance"]) / maxf(width, 0.001)))
+		surface.add_vertex(pair["left"])
+		surface.set_uv(Vector2(1.0, float(pair["distance"]) / maxf(width, 0.001)))
+		surface.add_vertex(pair["right"])
+	for i in range(edge_pairs.size() - 1):
+		var a: int = base_index + i * 2
+		var b: int = a + 2
+		surface.add_index(a)
+		surface.add_index(b)
+		surface.add_index(a + 1)
+		surface.add_index(b)
+		surface.add_index(b + 1)
+		surface.add_index(a + 1)
+	return base_index + edge_pairs.size() * 2
+
+
+func _nearest_road_point(point: Vector3, road_segments: Array[Dictionary]) -> Vector3:
+	var p := Vector2(point.x, point.z)
+	var nearest := Vector2.ZERO
+	var best_distance := INF
+	for segment in road_segments:
+		var a: Vector2 = segment["a"]
+		var b: Vector2 = segment["b"]
+		var ab := b - a
+		var length_squared := ab.length_squared()
+		if length_squared < 0.000001:
 			continue
-		var side := Vector3(-direction.z, 0.0, direction.x) * width * 0.5
-		surface.add_vertex(a + side)
-		surface.add_vertex(b + side)
-		surface.add_vertex(a - side)
-		surface.add_vertex(b + side)
-		surface.add_vertex(b - side)
-		surface.add_vertex(a - side)
+		var t := clampf((p - a).dot(ab) / length_squared, 0.0, 1.0)
+		var candidate := a + ab * t
+		var distance := p.distance_squared_to(candidate)
+		if distance < best_distance:
+			best_distance = distance
+			nearest = candidate
+	return Vector3(nearest.x, 0.0, nearest.y)
 
 
 func _build_osm_buildings() -> void:
-	if osm_data.is_empty():
+	# A lightweight illustrative streetscape placed along the selected route.
+	# It intentionally does not attempt to reproduce every OSM building footprint.
+	if selected_points.size() < 2:
 		return
-	var rows: Array = osm_data.get("buildings", [])
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3.ONE
-	var multi := MultiMesh.new()
-	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.use_colors = true
-	multi.mesh = mesh
-	multi.instance_count = rows.size()
-	var palette := [Color("c9bca9"), Color("a9b7c4"), Color("d5cbb8"), Color("9ba6ab"), Color("d6d0c2")]
-	for i in rows.size():
-		var row: Dictionary = rows[i]
-		var coords: Array = row.get("geometry", [])
-		if coords.size() < 3:
-			multi.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+	var total := _path_length(selected_points)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261211
+	var distance := 24.0 * WORLD_SCALE
+	var building_count := 0
+	var palette := [
+		Color("d8d0c2"), Color("c9c2b5"), Color("b9c7ca"),
+		Color("d6c4ad"), Color("aeb9bd"), Color("d9d5ca")
+	]
+	while distance < total - 20.0 * WORLD_SCALE and building_count < 180:
+		var center := _point_at_distance(selected_points, distance)
+		var ahead := _point_at_distance(selected_points, minf(total, distance + 0.35))
+		var direction := (ahead - center).normalized()
+		if direction.length_squared() < 0.001:
+			distance += 55.0 * WORLD_SCALE
 			continue
-		var min_lon := INF; var max_lon := -INF; var min_lat := INF; var max_lat := -INF
-		for c in coords:
-			min_lon = minf(min_lon, float(c[0])); max_lon = maxf(max_lon, float(c[0]))
-			min_lat = minf(min_lat, float(c[1])); max_lat = maxf(max_lat, float(c[1]))
-		var center := _geo_point([(min_lon + max_lon) * 0.5, (min_lat + max_lat) * 0.5])
-		var width := clampf((max_lon - min_lon) * 111320.0 * map_cos_lat * WORLD_SCALE, 0.35, 8.0)
-		var depth := clampf((max_lat - min_lat) * 110540.0 * WORLD_SCALE, 0.35, 8.0)
-		var levels := float(str(row.get("levels", ""))) if str(row.get("levels", "")).is_valid_float() else 0.0
-		var tagged_height := float(str(row.get("height", ""))) if str(row.get("height", "")).is_valid_float() else 0.0
-		var height_m := tagged_height if tagged_height > 0.0 else (levels * 3.0 if levels > 0.0 else 6.0)
-		var height := clampf(height_m * WORLD_SCALE, 0.7, 8.0)
-		var transform := Transform3D(Basis().scaled(Vector3(width, height, depth)), center + Vector3.UP * height * 0.5)
-		multi.set_instance_transform(i, transform)
-		multi.set_instance_color(i, palette[i % palette.size()])
-	var building_node := MultiMeshInstance3D.new()
-	building_node.multimesh = multi
-	var material := _material(Color.WHITE, 0.88)
-	material.vertex_color_use_as_albedo = true
-	building_node.material_override = material
-	building_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(building_node)
+		var side := Vector3(-direction.z, 0.0, direction.x)
+		for side_sign in [-1.0, 1.0]:
+			# Leave room for the road, sidewalk, and a visible setback.
+			if rng.randf() < 0.16:
+				continue
+			var width_m := rng.randf_range(12.0, 22.0)
+			var depth_m := rng.randf_range(10.0, 18.0)
+			var height_m := rng.randf_range(8.0, 23.0)
+			var width := width_m * WORLD_SCALE
+			var depth := depth_m * WORLD_SCALE
+			var height := height_m * WORLD_SCALE
+			var setback_m := ROAD_WIDTH_M * 0.5 + 5.0 + depth_m * 0.5 + rng.randf_range(1.0, 4.0)
+			var outward: Vector3 = side * side_sign
+			var building_position: Vector3 = center + outward * setback_m * WORLD_SCALE
+			_add_city_building(
+				building_position, width, depth, height, palette[rng.randi_range(0, palette.size() - 1)],
+				direction, -outward
+			)
+			building_count += 1
+			if building_count >= 180:
+				break
+		# Spaced-out urban frontage: small clusters with gaps, not a wall of buildings.
+		distance += rng.randf_range(34.0, 52.0) * WORLD_SCALE
+	print("Illustrative roadside buildings created: %d" % building_count)
+
+
+func _add_city_building(
+	position: Vector3, width: float, depth: float, height: float,
+	wall_color: Color, road_direction: Vector3, front_direction: Vector3
+) -> void:
+	var building_root := Node3D.new()
+	building_root.position = position
+	building_root.rotation.y = atan2(front_direction.x, front_direction.z)
+	add_child(building_root)
+	var wall_material := _material(wall_color, 0.94)
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(width, height, depth)
+	body.mesh = body_mesh
+	body.position.y = height * 0.5
+	body.material_override = wall_material
+	building_root.add_child(body)
+	var roof := MeshInstance3D.new()
+	var roof_mesh := BoxMesh.new()
+	roof_mesh.size = Vector3(width * 1.04, 0.07, depth * 1.04)
+	roof.mesh = roof_mesh
+	roof.position.y = height + 0.035
+	roof.material_override = _material(Color("555b63"), 0.9)
+	building_root.add_child(roof)
+	var glass_material := _material(Color("54798b"), 0.22, true)
+	var window_mesh := BoxMesh.new()
+	window_mesh.size = Vector3(maxf(0.09, width * 0.12), 0.12, 0.018)
+	var floors := clampi(int(height / (0.24)), 2, 5)
+	var windows_per_floor := clampi(int(width / 0.30), 2, 4)
+	for floor_index in floors:
+		var y := 0.20 + float(floor_index) * (height - 0.32) / maxf(1.0, float(floors - 1))
+		for window_index in windows_per_floor:
+			var window := MeshInstance3D.new()
+			window.mesh = window_mesh
+			var x := (float(window_index) - float(windows_per_floor - 1) * 0.5) * (width / float(windows_per_floor))
+			window.position = Vector3(x, y, depth * 0.5 + 0.012)
+			window.material_override = glass_material
+			building_root.add_child(window)
+	var door := MeshInstance3D.new()
+	var door_mesh := BoxMesh.new()
+	door_mesh.size = Vector3(0.11, 0.20, 0.02)
+	door.mesh = door_mesh
+	door.position = Vector3(0.0, 0.10, depth * 0.5 + 0.014)
+	door.material_override = _material(Color("4a5058"), 0.9)
+	building_root.add_child(door)
+
+
+func _nearest_road_frame(point: Vector3, road_segments: Array[Dictionary]) -> Dictionary:
+	var p := Vector2(point.x, point.z)
+	var best_point := Vector2.ZERO
+	var best_normal := Vector2.RIGHT
+	var best_distance := INF
+	for segment in road_segments:
+		var a: Vector2 = segment["a"]
+		var b: Vector2 = segment["b"]
+		var ab := b - a
+		var length_squared := ab.length_squared()
+		if length_squared < 0.000001:
+			continue
+		var t := clampf((p - a).dot(ab) / length_squared, 0.0, 1.0)
+		var candidate := a + ab * t
+		var distance := p.distance_squared_to(candidate)
+		if distance < best_distance:
+			best_distance = distance
+			best_point = candidate
+			var direction := ab.normalized()
+			best_normal = Vector2(-direction.y, direction.x)
+	return {
+		"point": Vector3(best_point.x, 0.0, best_point.y),
+		"normal": Vector3(best_normal.x, 0.0, best_normal.y)
+	}
 
 
 func _build_campus_and_landmarks() -> void:
@@ -538,7 +863,7 @@ func _make_car(body_color: Color, with_fly: bool) -> Node3D:
 		_add_fly_pilot(car)
 	# Keep the vehicle close to a plausible road scale after route coordinates
 	# are converted from metres into the scene's visual units.
-	car.scale = Vector3.ONE * 1.05
+	car.scale = Vector3.ONE * (1.25 if with_fly else 1.05)
 	return car
 
 
@@ -588,16 +913,12 @@ func _add_fly_pilot(car: Node3D) -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.current = true
-	camera.fov = 54
+	camera.fov = 48
 	camera.far = 12000
 	add_child(camera)
 	if player_car:
-		camera.global_position = (
-			player_car.global_position
-			+ player_car.global_transform.basis.z * 18.0
-			+ Vector3.UP * 9.0
-		)
-		camera.look_at(player_car.global_position + Vector3(0, 0.45, 0), Vector3.UP)
+		camera.global_position = _follow_camera_position()
+		camera.look_at(_follow_camera_target(), Vector3.UP)
 	else:
 		_set_overview_camera()
 
@@ -767,13 +1088,20 @@ func _process(delta: float) -> void:
 				play_button.text = "Play"
 	_update_hud_for_current_time()
 	if follow_camera and player_car:
-		var target := (
-			player_car.global_position
-			+ player_car.global_transform.basis.z * 18.0
-			+ Vector3.UP * 9.0
+		camera.global_position = camera.global_position.lerp(
+			_follow_camera_position(), minf(delta * 4.5, 1.0)
 		)
-		camera.global_position = camera.global_position.lerp(target, minf(delta * 2.0, 1.0))
-		camera.look_at(player_car.global_position + Vector3(0, 0.4, 0), Vector3.UP)
+		camera.look_at(_follow_camera_target(), Vector3.UP)
+
+
+func _follow_camera_position() -> Vector3:
+	var basis := player_car.global_transform.basis
+	return player_car.global_position + basis.z * 8.0 + basis.x * 1.0 + Vector3.UP * 5.8
+
+
+func _follow_camera_target() -> Vector3:
+	var basis := player_car.global_transform.basis
+	return player_car.global_position - basis.z * 0.8 + Vector3.UP * 0.55
 
 
 func _update_vehicle_positions() -> void:
@@ -914,6 +1242,21 @@ func _material(
 		mat.emission_enabled = true
 		mat.emission = color * 0.45
 	return mat
+
+
+func _make_surface_normal(scale: float) -> Texture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.035
+	noise.fractal_octaves = 3
+	var texture := NoiseTexture2D.new()
+	texture.width = 128
+	texture.height = 128
+	texture.seamless = true
+	texture.as_normal_map = true
+	texture.bump_strength = scale
+	texture.noise = noise
+	return texture
 
 
 func _run_smoke_test() -> void:

@@ -1,11 +1,7 @@
-# Godot web build output
+# Godot Web export
 
-Generated Godot export files belong in this folder and are ignored by git (the exported `.wasm`, `.pck`, and `.js` files are build artifacts).
+This folder contains the Web export synchronized from `Simulation(2).zip`.
 
-From the repository root run:
+The dashboard iframe loads `index.html?v=20261211-220522`. The HTML uses versioned runtime assets (`route_sim_20261211_220522.js`, `.wasm`, `.pck`) so browsers cannot silently reuse the previous build.
 
-```sh
-./scripts/export_godot_web.sh
-```
-
-The Godot 4.7.2 Web export template must be installed first. The dashboard embeds `index.html` for the Atlas Kağıthane scenario when the export exists; otherwise it keeps the route map fallback visible. This export is single-threaded so ordinary static web hosting does not need cross-origin isolation headers.
+To update this export again, export the Godot project using the Web preset and copy the generated HTML, JS, WASM, PCK, audio worklets, and splash image into this folder. Update the version suffix in `src/main.tsx` and the versioned asset names in `index.html`.

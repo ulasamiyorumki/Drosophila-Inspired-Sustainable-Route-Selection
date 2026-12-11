@@ -1,0 +1,28 @@
+TECHNICAL FEASIBILITY TEST REPORT
+============================================================
+Date: 2026-11-25T13:39:43.723101
+Route source for SNN: synthetic
+Live ORS routes: 0
+
+TF-01 | ORS Alternative Route Retrieval | FAIL
+    RuntimeError: ORS API error (HTTP 400): {"error":{"code":2004,"message":"Request parameters exceed the server configuration limits. The approximated route distance must not be greater than 100000.0 meters for use with the alternative Routes algorithm."},"info":{"engine":{"build_date":"2026-11-18T10:33:03Z","graph_version":"7","graph_date":"2026-11-24T04:57:00Z","osm_date":"2026-11-22T00:00:00Z","version":"10.1.1"},"timestamp":1795603183562}}
+TF-02 | Route Data Parsing | PASS
+    Parsed 2 GeoJSON routes with step data.
+TF-03 | SNN Route Evaluation | PASS
+    SNN evaluated 3 routes.
+TF-04 | Reproducibility | PASS
+    Repeated score: 0.00000000
+TF-05 | Steering-Based Decision Behavior | PASS
+    Different route patterns produced different SNN scores.
+TF-06 | CO2 Calculation | PASS
+    Project function returned 3.6060 kg; expected 3.6060 kg.
+TF-07 | Connectome Edge Verification | SKIP
+    Loaded 8 records, but no verification status column was found.
+TF-08 | Project SQLite Logging | PASS
+    select_route completed; selected TEST_STRAIGHT. Project database integration returned successfully.
+
+SUMMARY
+Total: 8
+Passed: 6
+Failed: 1
+Skipped: 1

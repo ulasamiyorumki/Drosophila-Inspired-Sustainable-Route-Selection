@@ -1,0 +1,152 @@
+[
+  {
+    "scenario_id": "ist_01",
+    "origin": "Sultanahmet, Fatih, Istanbul, Turkey",
+    "destination": "Balat, Fatih, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": true,
+      "B2": true,
+      "B3": true,
+      "B4": false,
+      "B5": true
+    },
+    "output": "results/m2_batch_10/ist_01.json"
+  },
+  {
+    "scenario_id": "ist_02",
+    "origin": "Balat, Fatih, Istanbul, Turkey",
+    "destination": "Karakoy, Beyoglu, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R3",
+    "agreement": {
+      "B1": false,
+      "B2": false,
+      "B3": false,
+      "B4": true,
+      "B5": false
+    },
+    "output": "results/m2_batch_10/ist_02.json"
+  },
+  {
+    "scenario_id": "ist_03",
+    "origin": "Karakoy, Beyoglu, Istanbul, Turkey",
+    "destination": "Cihangir, Beyoglu, Istanbul, Turkey",
+    "route_count": 1,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": true,
+      "B2": true,
+      "B3": true,
+      "B4": true,
+      "B5": true
+    },
+    "output": "results/m2_batch_10/ist_03.json"
+  },
+  {
+    "scenario_id": "ist_04",
+    "origin": "Cihangir, Beyoglu, Istanbul, Turkey",
+    "destination": "Tesvikiye, Sisli, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": true,
+      "B2": true,
+      "B3": true,
+      "B4": false,
+      "B5": true
+    },
+    "output": "results/m2_batch_10/ist_04.json"
+  },
+  {
+    "scenario_id": "ist_05",
+    "origin": "Tesvikiye, Sisli, Istanbul, Turkey",
+    "destination": "Ortakoy, Besiktas, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R2",
+    "agreement": {
+      "B1": false,
+      "B2": false,
+      "B3": false,
+      "B4": false,
+      "B5": false
+    },
+    "output": "results/m2_batch_10/ist_05.json"
+  },
+  {
+    "scenario_id": "ist_06",
+    "origin": "Ortakoy, Besiktas, Istanbul, Turkey",
+    "destination": "Atakoy, Bakirkoy, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": false,
+      "B2": true,
+      "B3": false,
+      "B4": false,
+      "B5": false
+    },
+    "output": "results/m2_batch_10/ist_06.json"
+  },
+  {
+    "scenario_id": "ist_07",
+    "origin": "Atakoy, Bakirkoy, Istanbul, Turkey",
+    "destination": "Osmanağa, Kadikoy, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": true,
+      "B2": true,
+      "B3": true,
+      "B4": false,
+      "B5": true
+    },
+    "output": "results/m2_batch_10/ist_07.json"
+  },
+  {
+    "scenario_id": "ist_08",
+    "origin": "Osmanağa, Kadikoy, Istanbul, Turkey",
+    "destination": "Mimar Sinan, Uskudar, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": false,
+      "B2": true,
+      "B3": false,
+      "B4": false,
+      "B5": true
+    },
+    "output": "results/m2_batch_10/ist_08.json"
+  },
+  {
+    "scenario_id": "ist_09",
+    "origin": "Mimar Sinan, Uskudar, Istanbul, Turkey",
+    "destination": "Caferaga, Kadikoy, Istanbul, Turkey",
+    "route_count": 3,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": false,
+      "B2": true,
+      "B3": false,
+      "B4": false,
+      "B5": false
+    },
+    "output": "results/m2_batch_10/ist_09.json"
+  },
+  {
+    "scenario_id": "ist_10",
+    "origin": "Caferaga, Kadikoy, Istanbul, Turkey",
+    "destination": "Sultanahmet, Fatih, Istanbul, Turkey",
+    "route_count": 1,
+    "selected_route": "R1",
+    "agreement": {
+      "B1": true,
+      "B2": true,
+      "B3": true,
+      "B4": true,
+      "B5": true
+    },
+    "output": "results/m2_batch_10/ist_10.json"
+  }
+]

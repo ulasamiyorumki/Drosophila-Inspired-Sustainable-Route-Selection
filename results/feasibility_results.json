@@ -1,0 +1,81 @@
+{
+    "timestamp": "2026-11-25T13:39:43.723101",
+    "project_directory": "/Users/ulas/Desktop/Dersler/Interdisciplinary Design Project/Drosophila-Inspired-Sustainable-Route-Selection",
+    "ors_test_coordinates": {
+        "start_lon_lat": [
+            28.9784,
+            41.0082
+        ],
+        "end_lon_lat": [
+            32.8597,
+            39.9334
+        ]
+    },
+    "route_source_for_snn": "synthetic",
+    "live_ors_route_count": 0,
+    "snn_selection": {
+        "selected_route_id": "TEST_STRAIGHT",
+        "scores": {
+            "TEST_STRAIGHT": 0.0,
+            "TEST_ZIGZAG": 0.21875,
+            "TEST_MEDIUM": 0.5208333333333334
+        },
+        "route_source": "synthetic"
+    },
+    "summary": {
+        "total": 8,
+        "passed": 6,
+        "failed": 1,
+        "skipped": 1
+    },
+    "tests": [
+        {
+            "id": "TF-01",
+            "name": "ORS Alternative Route Retrieval",
+            "status": "FAIL",
+            "detail": "RuntimeError: ORS API error (HTTP 400): {\"error\":{\"code\":2004,\"message\":\"Request parameters exceed the server configuration limits. The approximated route distance must not be greater than 100000.0 meters for use with the alternative Routes algorithm.\"},\"info\":{\"engine\":{\"build_date\":\"2026-11-18T10:33:03Z\",\"graph_version\":\"7\",\"graph_date\":\"2026-11-24T04:57:00Z\",\"osm_date\":\"2026-11-22T00:00:00Z\",\"version\":\"10.1.1\"},\"timestamp\":1795603183562}}"
+        },
+        {
+            "id": "TF-02",
+            "name": "Route Data Parsing",
+            "status": "PASS",
+            "detail": "Parsed 2 GeoJSON routes with step data."
+        },
+        {
+            "id": "TF-03",
+            "name": "SNN Route Evaluation",
+            "status": "PASS",
+            "detail": "SNN evaluated 3 routes."
+        },
+        {
+            "id": "TF-04",
+            "name": "Reproducibility",
+            "status": "PASS",
+            "detail": "Repeated score: 0.00000000"
+        },
+        {
+            "id": "TF-05",
+            "name": "Steering-Based Decision Behavior",
+            "status": "PASS",
+            "detail": "Different route patterns produced different SNN scores."
+        },
+        {
+            "id": "TF-06",
+            "name": "CO2 Calculation",
+            "status": "PASS",
+            "detail": "Project function returned 3.6060 kg; expected 3.6060 kg."
+        },
+        {
+            "id": "TF-07",
+            "name": "Connectome Edge Verification",
+            "status": "SKIP",
+            "detail": "Loaded 8 records, but no verification status column was found."
+        },
+        {
+            "id": "TF-08",
+            "name": "Project SQLite Logging",
+            "status": "PASS",
+            "detail": "select_route completed; selected TEST_STRAIGHT. Project database integration returned successfully."
+        }
+    ]
+}

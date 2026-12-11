@@ -61,3 +61,11 @@ The dashboard opens the saved Atlas University–Mecidiyeköy route by default. 
 ```
 
 The exported game appears inside the Simulation panel when present; before export, the same panel shows the saved route map. The exported scene is a visualisation only and uses representative (not live) traffic. OpenStreetMap attribution is shown in the scene.
+
+## 3D fly neuron viewer
+
+The dashboard loads `public/neurons.bin` at `/neurons.bin`. The binary contains a 4-byte little-endian neuron count, followed by `N × 3` signed 16-bit position values, `N` group IDs, and `N` role IDs. The current supplied file contains 94,032 neuron coordinates.
+
+The 3D WebGL view continuously rotates and can be paused/resumed; drag to orbit and scroll to zoom. The pathway diagram below it shows class-level connections and synapse counts from `public/verified-pathways.csv`. This file does not contain individual neuron-to-neuron edge endpoints, so the dashboard does not draw fabricated synaptic links between individual points. The pathway animation is a class-level visual guide, not a live simulation of all neurons in the connectome.
+
+After extracting the dashboard, run `npm install` and `npm run dev`. The `node_modules` folder is intentionally not included in this update ZIP; install dependencies on the target machine so Vite/esbuild uses the correct platform binary.
