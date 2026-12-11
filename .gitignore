@@ -1,5 +1,26 @@
 .env
+.env.*
+!.env.example
 .venv/
+.venv-dashboard/
 __pycache__/
 *.py[cod]
 .DS_Store
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+*.sqlite3
+*.db
+.godot/
+*.import
+Simulation/godot/export/
+Simulation/godot/build/
+
+# Generated Godot Web export (large build artifacts)
+Dashboard/public/godot/*
+!Dashboard/public/godot/README.md
+
+.vite/

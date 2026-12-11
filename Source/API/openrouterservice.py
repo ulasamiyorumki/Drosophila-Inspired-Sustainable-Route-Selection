@@ -41,7 +41,7 @@ if _env_path:
 class OpenRouteServiceClient:
     """Client for OpenRouteService Directions and Geocoding APIs."""
 
-    BASE_URL = "https://api.openrouteservice.org"
+    BASE_URL = "https://api.heigit.org"
 
     # Sourced Emission Factors: European Commission, COM(2024) 122 final, Table 3.
     # Converted from g CO2 / km to kg CO2 / km (divided by 1000).
@@ -84,6 +84,23 @@ class OpenRouteServiceClient:
         "https://copert.emisia.com/wp-content/uploads/2026/09/1.A.3.b.i-iv-Road-transport-June-2026.pdf"
     )
     EEA_TIER1_VERSION = "EMEP_EEA_2023_Update_2026_Tier1_Table_3-12"
+
+    # Selected project vehicle. Manufacturer WLTP values and independent
+    # constant-speed road-test values are kept separate by source and model year.
+    VEHICLE_PROFILES = {
+        "golf_1_5_etsi_150ps_rline_dsg_2026": {
+            "name": "Volkswagen Golf 1.5 eTSI 150 PS R-Line DSG",
+            "model_year": 2026,
+            "fuel": "petrol",
+            "powertrain": "48 V mild hybrid",
+            "combined_wltp_consumption_l_100km": 5.4,
+            "combined_wltp_co2_g_km": 123.0,
+            "wltp_source": "Doğuş Otomotiv 2026 model page (as documented in vehicle profile PDF)",
+            "speed_test_model_year": 2025,
+            "speed_test_source": "1001cars independent road test, 20 March 2025",
+            "speed_test_consumption_l_100km": {90: 4.1, 120: 5.8, 140: 6.9},
+        }
+    }
 
     # Legacy project-only speed proxy. It is NOT a COPERT or EMEP/EEA curve.
     # Retained only for backward compatibility until IE1 supplies a vehicle/fuel
@@ -129,7 +146,7 @@ class OpenRouteServiceClient:
         if not self.api_key:
             raise ValueError("API key is not configured. Set 'openrouter_key' in .env.")
 
-        url = f"{self.BASE_URL}/geocode/search"
+        url = f"{self.BASE_URL}/pelias/v1/search"
         params = {"api_key": self.api_key, "text": query, "size": limit}
 
         response = requests.get(url, params=params, timeout=10)
@@ -157,7 +174,7 @@ class OpenRouteServiceClient:
         if not self.api_key:
             raise ValueError("API key is not configured. Set 'openrouter_key' in .env.")
 
-        url = f"{self.BASE_URL}/v2/directions/{profile}/geojson"
+        url = f"{self.BASE_URL}/openrouteservice/v2/directions/{profile}/geojson"
         body: Dict[str, Any] = {
             "coordinates": coordinates,
             "instructions": True,
@@ -268,13 +285,62 @@ class OpenRouteServiceClient:
         else:
             return round(distance_km * base_factor, 4)
 
+    @classmethod
+    def calculate_vehicle_step_metrics(
+        cls,
+        distance_km: float,
+        speed_kmh: float,
+        vehicle_profile: str = "golf_1_5_etsi_150ps_rline_dsg_2026",
+    ) -> Dict[str, Any]:
+        """Estimate fuel and CO2 for the selected vehicle without inventing speed data.
+
+        Exact measured road-test speeds use their independent-test consumption.
+        Other speeds fall back to the manufacturer's combined WLTP average;
+        no interpolation or extrapolation is performed. CO2 uses the combined
+        WLTP g/km figure and is therefore not presented as speed-specific CO2.
+        """
+        if vehicle_profile not in cls.VEHICLE_PROFILES:
+            raise ValueError(
+                f"Unknown vehicle_profile '{vehicle_profile}'. "
+                f"Valid profiles: {list(cls.VEHICLE_PROFILES)}"
+            )
+        if distance_km < 0 or not math.isfinite(distance_km):
+            raise ValueError("distance_km must be a finite non-negative number")
+        if speed_kmh < 0 or not math.isfinite(speed_kmh):
+            raise ValueError("speed_kmh must be a finite non-negative number")
+
+        vehicle = cls.VEHICLE_PROFILES[vehicle_profile]
+        measured = vehicle["speed_test_consumption_l_100km"]
+        measured_speed = int(round(speed_kmh))
+        if abs(speed_kmh - measured_speed) < 0.01 and measured_speed in measured:
+            consumption = measured[measured_speed]
+            consumption_source = vehicle["speed_test_source"]
+            consumption_type = "independent_speed_test"
+        else:
+            consumption = vehicle["combined_wltp_consumption_l_100km"]
+            consumption_source = vehicle["wltp_source"]
+            consumption_type = "combined_wltp_fallback"
+
+        fuel_litres = distance_km * consumption / 100.0
+        co2_kg = distance_km * vehicle["combined_wltp_co2_g_km"] / 1000.0
+        return {
+            "fuel_consumption_l": round(fuel_litres, 4),
+            "fuel_consumption_l_100km": consumption,
+            "fuel_consumption_source": consumption_source,
+            "fuel_consumption_type": consumption_type,
+            "co2_kg": round(co2_kg, 4),
+            "co2_method": "combined_wltp_g_per_km",
+            "co2_source": vehicle["wltp_source"],
+        }
+
     def parse_routes(
         self,
         geojson_data: Dict[str, Any],
         origin_name: str = "Origin",
         destination_name: str = "Destination",
         vehicle_type: str = "passenger_car_default",
-        use_speed_dependent_co2: bool = False
+        use_speed_dependent_co2: bool = False,
+        vehicle_profile: str = "golf_1_5_etsi_150ps_rline_dsg_2026",
     ) -> List[Dict[str, Any]]:
         """
         Parse raw ORS GeoJSON into structured dictionaries containing step-level
@@ -283,6 +349,12 @@ class OpenRouteServiceClient:
         if vehicle_type not in self.EMISSION_FACTORS:
             raise ValueError(
                 f"Unknown vehicle_type '{vehicle_type}'. Valid types: {list(self.EMISSION_FACTORS.keys())}"
+            )
+
+        if vehicle_profile not in self.VEHICLE_PROFILES:
+            raise ValueError(
+                f"Unknown vehicle_profile '{vehicle_profile}'. "
+                f"Valid profiles: {list(self.VEHICLE_PROFILES)}"
             )
 
         parsed_routes = []
@@ -358,16 +430,13 @@ class OpenRouteServiceClient:
                             if step_dur_sec > 0 else 0.0
                         )
 
-                        # Speed-dependent CO2 per step (I1)
-                        step_fuel_kg = step.get("fuel_consumption_kg")
-                        step_co2 = self.calculate_step_co2(
+                        # Vehicle-specific fuel estimate and WLTP-based CO2 estimate.
+                        vehicle_metrics = self.calculate_vehicle_step_metrics(
                             distance_km=step_dist_km,
-                            duration_sec=step_dur_sec,
-                            vehicle_type=vehicle_type,
-                            use_speed_dependent=use_speed_dependent_co2,
-                            fuel_consumption_kg=step_fuel_kg,
-                            fuel=step.get("fuel"),
+                            speed_kmh=step_speed_kmh,
+                            vehicle_profile=vehicle_profile,
                         )
+                        step_co2 = vehicle_metrics["co2_kg"]
                         total_step_co2 += step_co2
 
                         parsed_steps.append({
@@ -382,14 +451,12 @@ class OpenRouteServiceClient:
                             "way_points": way_points,
                             "heading_deg": step_heading_deg,            # theta_i
                             "goal_bearing_deg": step_goal_bearing_deg,  # g_i
+                            "fuel_consumption_l": vehicle_metrics["fuel_consumption_l"],
+                            "fuel_consumption_l_100km": vehicle_metrics["fuel_consumption_l_100km"],
+                            "fuel_consumption_source": vehicle_metrics["fuel_consumption_source"],
+                            "fuel_consumption_type": vehicle_metrics["fuel_consumption_type"],
                             "estimated_co2_kg": step_co2,
-                            "co2_method": (
-                                self.EEA_TIER1_VERSION
-                                if step_fuel_kg is not None
-                                else "legacy_project_speed_proxy_v0"
-                                if use_speed_dependent_co2
-                                else "COM_2024_per_km_factor_proxy"
-                            ),
+                            "co2_method": vehicle_metrics["co2_method"],
                             "step_coords_count": len(step_coords)
                         })
 
@@ -414,19 +481,12 @@ class OpenRouteServiceClient:
                 "geometry_coords": coords,
                 "retrieved_at": retrieved_at,
                 "data_source": "OpenRouteService (OpenStreetMap)",
-                "vehicle_profile": vehicle_type,
-                "co2_model": (
-                    self.EEA_TIER1_VERSION
-                    if use_official_fuel_method
-                    else "legacy_project_speed_proxy_v0"
-                    if use_speed_dependent_co2
-                    else "COM_2024_per_km_factor_proxy"
-                ),
-                "co2_source": (
-                    self.EEA_TIER1_SOURCE
-                    if use_official_fuel_method
-                    else "Project proxy; not COPERT/EMEP-EEA speed-dependent output"
-                ),
+                "vehicle_profile": vehicle_profile,
+                "vehicle_name": self.VEHICLE_PROFILES[vehicle_profile]["name"],
+                "fuel_consumption_l": round(sum(step["fuel_consumption_l"] for step in parsed_steps), 4),
+                "fuel_consumption_method": "measured_speed_points_with_wltp_fallback_no_interpolation",
+                "co2_model": "combined_wltp_g_per_km",
+                "co2_source": self.VEHICLE_PROFILES[vehicle_profile]["wltp_source"],
             })
 
         return parsed_routes
@@ -441,7 +501,8 @@ class OpenRouteServiceClient:
         weight_factor: float = 1.4,
         share_factor: float = 0.5,
         use_speed_dependent_co2: bool = False,
-        dedup_threshold: float = 0.01
+        dedup_threshold: float = 0.01,
+        vehicle_profile: str = "golf_1_5_etsi_150ps_rline_dsg_2026",
     ) -> List[Dict[str, Any]]:
         """
         Fetch, parse, and return alternative routes between origin and destination.
@@ -477,7 +538,8 @@ class OpenRouteServiceClient:
             origin_name,
             destination_name,
             vehicle_type=vehicle_type,
-            use_speed_dependent_co2=use_speed_dependent_co2
+            use_speed_dependent_co2=use_speed_dependent_co2,
+            vehicle_profile=vehicle_profile,
         )
 
         # Filter out near-identical duplicate candidates (< 1% distance and < 1% duration diff)

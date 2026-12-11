@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cbt4sknivn0qy"]
+
+[ext_resource type="Script" uid="uid://dnucj2prdhq06" path="res://main.gd" id="1"]
+
+[node name="RouteCity" type="Node3D" unique_id=441100755]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=452656359]
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1669142838]
+transform = Transform3D(0.8987939, 0.32577348, -0.29332778, 0, 0.6691306, 0.7431448, 0.43837148, -0.667934, 0.6014105, 0, 0, 0)
+shadow_enabled = true

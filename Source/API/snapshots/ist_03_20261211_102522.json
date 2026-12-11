@@ -1,0 +1,384 @@
+{
+  "bbox": [
+    28.979915,
+    41.025963,
+    28.985384,
+    41.033639
+  ],
+  "features": [
+    {
+      "bbox": [
+        28.979915,
+        41.025963,
+        28.985384,
+        41.033639
+      ],
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.98043,
+            41.025963
+          ],
+          [
+            28.979915,
+            41.026315
+          ],
+          [
+            28.980406,
+            41.026749
+          ],
+          [
+            28.980832,
+            41.026941
+          ],
+          [
+            28.981044,
+            41.027023
+          ],
+          [
+            28.981605,
+            41.027224
+          ],
+          [
+            28.982587,
+            41.027533
+          ],
+          [
+            28.98348,
+            41.027794
+          ],
+          [
+            28.983794,
+            41.027872
+          ],
+          [
+            28.983897,
+            41.027929
+          ],
+          [
+            28.984212,
+            41.028004
+          ],
+          [
+            28.984254,
+            41.028028
+          ],
+          [
+            28.98427,
+            41.028094
+          ],
+          [
+            28.984246,
+            41.028153
+          ],
+          [
+            28.984186,
+            41.02817
+          ],
+          [
+            28.984119,
+            41.028161
+          ],
+          [
+            28.983249,
+            41.027875
+          ],
+          [
+            28.98212,
+            41.027536
+          ],
+          [
+            28.980996,
+            41.027167
+          ],
+          [
+            28.980788,
+            41.02716
+          ],
+          [
+            28.980681,
+            41.027208
+          ],
+          [
+            28.980639,
+            41.02726
+          ],
+          [
+            28.980544,
+            41.02742
+          ],
+          [
+            28.980427,
+            41.027603
+          ],
+          [
+            28.981221,
+            41.027944
+          ],
+          [
+            28.98133,
+            41.028005
+          ],
+          [
+            28.981478,
+            41.028157
+          ],
+          [
+            28.981531,
+            41.028226
+          ],
+          [
+            28.98181,
+            41.028839
+          ],
+          [
+            28.98189,
+            41.029039
+          ],
+          [
+            28.982051,
+            41.029533
+          ],
+          [
+            28.982223,
+            41.030129
+          ],
+          [
+            28.982519,
+            41.031072
+          ],
+          [
+            28.982546,
+            41.031156
+          ],
+          [
+            28.982569,
+            41.031231
+          ],
+          [
+            28.982878,
+            41.031676
+          ],
+          [
+            28.983216,
+            41.032162
+          ],
+          [
+            28.983461,
+            41.032505
+          ],
+          [
+            28.983613,
+            41.032717
+          ],
+          [
+            28.98377,
+            41.032936
+          ],
+          [
+            28.983832,
+            41.033023
+          ],
+          [
+            28.983851,
+            41.033083
+          ],
+          [
+            28.98413,
+            41.033488
+          ],
+          [
+            28.984249,
+            41.033639
+          ],
+          [
+            28.98471,
+            41.033495
+          ],
+          [
+            28.985007,
+            41.033484
+          ],
+          [
+            28.98501,
+            41.033287
+          ],
+          [
+            28.985225,
+            41.033296
+          ],
+          [
+            28.985356,
+            41.033332
+          ],
+          [
+            28.985384,
+            41.033276
+          ]
+        ]
+      },
+      "properties": {
+        "segments": [
+          {
+            "distance": 1.754,
+            "duration": 239.0,
+            "steps": [
+              {
+                "distance": 0.058,
+                "duration": 14.0,
+                "instruction": "Head northwest",
+                "name": "-",
+                "type": 11,
+                "way_points": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "distance": 0.063,
+                "duration": 4.6,
+                "instruction": "Turn right onto Necatibey Caddesi",
+                "name": "Necatibey Caddesi",
+                "type": 1,
+                "way_points": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "distance": 0.311,
+                "duration": 28.6,
+                "instruction": "Keep left onto Kemeraltı Caddesi",
+                "name": "Kemeraltı Caddesi",
+                "type": 12,
+                "way_points": [
+                  2,
+                  8
+                ]
+              },
+              {
+                "distance": 0.353,
+                "duration": 53.2,
+                "instruction": "Keep left",
+                "name": "-",
+                "type": 12,
+                "way_points": [
+                  8,
+                  18
+                ]
+              },
+              {
+                "distance": 0.077,
+                "duration": 20.8,
+                "instruction": "Keep right onto Boğazkesen Caddesi",
+                "name": "Boğazkesen Caddesi",
+                "type": 13,
+                "way_points": [
+                  18,
+                  23
+                ]
+              },
+              {
+                "distance": 0.766,
+                "duration": 87.8,
+                "instruction": "Turn right onto Defterdar Yokuşu Sokağı",
+                "name": "Defterdar Yokuşu Sokağı",
+                "type": 1,
+                "way_points": [
+                  23,
+                  43
+                ]
+              },
+              {
+                "distance": 0.125,
+                "duration": 30.0,
+                "instruction": "Turn right onto Arslanyatağı Sokağı",
+                "name": "Arslanyatağı Sokağı",
+                "type": 1,
+                "way_points": [
+                  43,
+                  49
+                ]
+              },
+              {
+                "distance": 0.0,
+                "duration": 0.0,
+                "instruction": "Arrive at Arslanyatağı Sokağı, on the left",
+                "name": "-",
+                "type": 10,
+                "way_points": [
+                  49,
+                  49
+                ]
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "distance": 1.754,
+          "duration": 239.0
+        },
+        "way_points": [
+          0,
+          49
+        ]
+      },
+      "type": "Feature"
+    }
+  ],
+  "metadata": {
+    "query": {
+      "coordinates": [
+        [
+          28.98,
+          41.0256
+        ],
+        [
+          28.985562,
+          41.033326
+        ]
+      ],
+      "alternative_routes": {
+        "target_count": 3
+      },
+      "format": "geojson",
+      "geometry": true,
+      "instructions": true,
+      "language": "en",
+      "profile": "driving-car",
+      "profileName": "driving-car",
+      "units": "km"
+    },
+    "attribution": "openrouteservice.org | OpenStreetMap contributors",
+    "engine": {
+      "build_date": "2026-12-09T13:37:50Z",
+      "graph_date": "2026-12-08T22:44:56Z",
+      "osm_date": "2026-12-06T00:00:00Z",
+      "version": "10.2.0"
+    },
+    "service": "routing",
+    "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+    "timestamp": 1796984723797
+  },
+  "type": "FeatureCollection",
+  "_metadata": {
+    "retrieved_at": "2026-12-11T10:25:23.642064+00:00",
+    "profile": "driving-car",
+    "coordinates": [
+      [
+        28.98,
+        41.0256
+      ],
+      [
+        28.985562,
+        41.033326
+      ]
+    ],
+    "alternative_routes_requested": {
+      "target_count": 3
+    },
+    "origin_name": "Karakoy, Beyoglu, Istanbul, Turkey",
+    "destination_name": "Cihangir, Beyoglu, Istanbul, Turkey"
+  }
+}
